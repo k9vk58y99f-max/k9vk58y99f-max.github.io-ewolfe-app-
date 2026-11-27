@@ -11,8 +11,9 @@ Der Nutzer ist kein Entwickler. Erkläre Schritte einfach und auf Deutsch.
 eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hilfe (Betreiber: eWolfe GbR). Nie als Werk einer einzelnen
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
-## Übergabe – Stand 21.11.2026 (Version 2.23.5 auf `main`, Push steht aus; Supabase-Migration `coach_license` ist schon live) – zuerst lesen
-- **Zuletzt (2.20.0):** Lebensfreude als Regler mit der Sonne als Knopf (siehe Versionseintrag).
+## Übergabe – Stand 27.11.2026 (Version 2.23.5 live, gepusht; Supabase-Migration `coach_license` live) – zuerst lesen
+- **Zuletzt (2.20.0 → 2.23.5, 16.–21.11.2026):** Freude-Regler, Hunde neben dem Regal, Lady-Broschen neu, Coach-Bereich „Gespräch“, Steckbrief/Termin, Coach-Lizenz, Trophäe/Impulskarte beim Öffnen, Lady-Büsten einheitlich (siehe Versionseinträge). Handoff-Eintrag vom 27.11.2026.
+- **Offen (27.11.):** Use Cases (`eWolfe-Präsentationen/2026-11-16-usecase-1…3`) und CCA-Decks kennen 2.21–2.23 noch nicht (Use Case 1: „nur lesend“, „5/10/20 Plätze“ veraltet) – Nutzerin entscheidet, welche erneuert werden.
 - **Davor (2.19.0):** Persönlichkeitstest mit sechs Antworten ohne Mitte; alte Ergebnisse/Entwürfe mit fünf bleiben gültig (`steps`). Handoff-Nachtrag vom 16.11.2026.
 - **Sitzung 14.–16.11.2026 (2.11.1 → 2.18.1), Kurzfassung – Einzelheiten in den Versionseinträgen unten:** Persönlichkeitsrad rund mit Ring;
   Leiste neu (Persönlichkeit · Lebensrad · Ziele · Bibliothek · Achtsamkeit), Bereiche auf der Lebensrad-Seite; AGS nur noch GFS Didot; Bibliothek
