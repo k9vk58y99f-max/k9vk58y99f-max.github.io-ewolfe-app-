@@ -13,7 +13,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 
 ## Übergabe – Stand 27.11.2026 (Version 2.23.5 live, gepusht; Supabase-Migration `coach_license` live) – zuerst lesen
 - **Zuletzt (2.20.0 → 2.23.5, 16.–21.11.2026):** Freude-Regler, Hunde neben dem Regal, Lady-Broschen neu, Coach-Bereich „Gespräch“, Steckbrief/Termin, Coach-Lizenz, Trophäe/Impulskarte beim Öffnen, Lady-Büsten einheitlich (siehe Versionseinträge). Handoff-Eintrag vom 27.11.2026.
-- **Offen (27.11.):** Use Cases (`eWolfe-Präsentationen/2026-11-16-usecase-1…3`) und CCA-Decks kennen 2.21–2.23 noch nicht (Use Case 1: „nur lesend“, „5/10/20 Plätze“ veraltet) – Nutzerin entscheidet, welche erneuert werden.
+- **Präsentationen (27.11.):** `eWolfe-Präsentationen/intern/` (Use Cases, Gesamt) und `extern/` (CCA-Decks zum Weitergeben), alte Fassungen in `veraltet/`, Bauskript und `bilder/` bleiben oben. Use Cases neu als `intern/2026-11-27-usecase-1…3` (.pptx + PDF, mit Gespräch, Steckbrief, Lizenz, Trophäe beim Öffnen). **Als Nächstes:** Gesamtpräsentation, danach die vier CCA-Decks (nur was die Nutzerin in den Use Cases freigegeben hat).
 - **Davor (2.19.0):** Persönlichkeitstest mit sechs Antworten ohne Mitte; alte Ergebnisse/Entwürfe mit fünf bleiben gültig (`steps`). Handoff-Nachtrag vom 16.11.2026.
 - **Sitzung 14.–16.11.2026 (2.11.1 → 2.18.1), Kurzfassung – Einzelheiten in den Versionseinträgen unten:** Persönlichkeitsrad rund mit Ring;
   Leiste neu (Persönlichkeit · Lebensrad · Ziele · Bibliothek · Achtsamkeit), Bereiche auf der Lebensrad-Seite; AGS nur noch GFS Didot; Bibliothek
