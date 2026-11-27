@@ -213,7 +213,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 - Veröffentlicht über **GitHub Pages** aus diesem Repository (Branch `main`, Ordner `/`):
   https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 - Ein Commit + Push auf `main` ist die Veröffentlichung; nach 1–2 Minuten ist es live.
-- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.23.5`) und `APP_BUILD` anpassen.
+- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.23.6`) und `APP_BUILD` anpassen.
   Die Version steht unten in der App.
 
 ## Neu seit 1.55.0 (iPad, Wischen, Tagebuch, Sticker, Impulskarten)
@@ -1323,6 +1323,8 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
 - **2.23.3 (20.11.2026):** Military (`military`) aus dem Wechsel (Wunsch der Nutzerin). Herbst/Winter-Alltag nur noch Bestickt mit Strickjacke (`embroidered-cardigan`), Frühling dazu die drei Sommer-Outfits.
 - **2.23.4 (20.11.2026) Lange Lady-Kleider gleich groß wie der Alltag (Hinweis der Nutzerin):** Kariert, Seladon, Smaragd reichen bis zum Boden (`--bf` 0,99), die Figur war dadurch ~15 % größer (Kopf des Ständers 66 px höher). Jetzt `--dh` × 0,86 für `dress-plaid|celadon2|emerald2|celadon|emerald`; Kopf auf gleicher Höhe, Hund passt sitzend und liegend. Neue Kleider immer an der Höhe des Ständerkopfs prüfen. Bild `vorschlag/lady-lange-kleider.png`.
 - **2.23.5 (21.11.2026) Alle Lady-Schneiderbüsten gleich (Hinweis der Nutzerin: „alle haben andere Proportionen“):** In den Bildern steckten zwei Büsten-Größen (Blusen, Advent, Seladon, Smaragd ~20 % größer auf kürzerem Ständer). Alle neun Outfits neu als `rt2/dress-<datei>-p.webp` (`RT_DRESS_FILE` per `Object.assign`): Hals gleich breit (46 px), Ständerkopf gleich hoch, Füße auf derselben Linie (y 930); zu kurz → Holzstab verlängert, zu lang → Rock gestaucht (höchstens 10 % der Höhe), Schuhe unverändert. Kariert steht ~2 % höher (sonst zu stark gestaucht), Grau an den Schuhen entfernt. `DRESS_BF` je `-p`-Bild (0,845, Kariert 0,891), die Regel `--dh` × 0,86 von 2.23.4 entfällt. Broschen neu gesetzt (`.dress-<art>` `--bx/--by`); von Hand verschobene Broschen merken sich ihre Lage jetzt je Bild (`broochKey`), starten also neu. Skripte `norm.py` (Angleichen), `degrey.py` (Grau an Schuhen) in `Lebensrad APP/eWolfe-Skripte/`. Bild `vorschlag/lady-bueste-gleich.png`.
+- **2.23.6 (27.11.2026) Wünsche der Nutzerin:** Freude-Sonne in Gentleman, Lady und CCA immer fest in Bronze und obenauf – auch unberührt (die Deckkraft 0,45 gilt dort nicht mehr); „unberührt“ zeigt sich stattdessen an der leeren Spur (`.range-joy.untouched` ohne Füllung). Mystery unverändert.
+    Atemgeräusch in Box Breathing und 4-7-8 15 % lauter gegenüber der Musik (`BREATH_VOL` 1,05 × 1,15). Neues aufklappbares Kästchen „Wofür ist sie gut?“ (`mediUseHtml`, `mediToggleUse`, `info.use` in `mediBoxInfo`/`ex478Info`, Titel `mediUseHead`, de/en) über „Mehr über die Übung“, immer zu, bis man es öffnet: Box = ruhige Wachheit, vor Prüfungen/Gesprächen; 4-7-8 = Runterkommen, abends/Einschlafen, eher nicht vor wichtigen Aufgaben, bei Schwindel kürzer zählen (3-5-6). Texte selbst geschrieben nach einer von der Nutzerin gefundenen Erklärung (fachlich geprüft, „macht müde“ abgeschwächt).
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
