@@ -2569,7 +2569,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 </div>
 
 <!-- Impulse card -->
-<div class="modal-backdrop imp-backdrop" id="impulse-modal" onclick="if(impulseMode === 'start' || event.target === this || event.target.classList.contains('imp-hint')) closeModal('impulse-modal');">
+<div class="modal-backdrop imp-backdrop" id="impulse-modal" onclick="if(Date.now() - impulseSwipeAt < 500) return; if(impulseMode === 'start' || event.target === this || event.target.classList.contains('imp-hint')) closeModal('impulse-modal');">
   <div id="impulse-card" class="imp-card-wrap"></div>
 </div>
 
@@ -2876,7 +2876,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.23.6';
+const APP_VERSION = '2.24.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -2940,7 +2940,7 @@ function ensureBuiltInMeditations(st){
   return st;
 }
 function isBuiltInMeditation(id){ return DEFAULT_MEDITATIONEN.some(m=>m.builtIn && m.id === id); }
-const APP_BUILD = '2026-11-27';
+const APP_BUILD = '2026-12-02';
 /* ================= i18n ================= */
 const I18N = {
   de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse. Tippe im Lebensrad auf einen Bereich, um eines anzulegen.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um den Bereich zu öffnen.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
@@ -4816,22 +4816,37 @@ function xmasGiftTap(btn){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ f.style.transform = `translate(${x1 - x0}px, ${y1 - y0}px) scale(1)`; }));
   setTimeout(()=>{ const r = xmasRecGet(); r.star = 1; r.flown = 1; xmasSave(r); f.remove(); xmasRender(); }, 1500);
 }
-const IMPULSE_DAY_KEY = 'ewolfe_impulse_day', IMPULSE_RECENT_KEY = 'ewolfe_impulse_recent';
+const IMPULSE_DAY_KEY = 'ewolfe_impulse_day', IMPULSE_RECENT_KEY = 'ewolfe_impulse_recent', IMPULSE_DAYCARD_KEY = 'ewolfe_impulse_daycard';
 let impulseCur = null;
+/* 2.24.0 (2.12.2026, wish of the user): the card of the day. The first card of a day – on a feast day and in Advent its own card, otherwise
+   a drawn one – stays the card of the day: it greets at every opening of the app and the card on the mindfulness page opens it again.
+   Swipe left = a new card, swipe right = back, card by card, until the card of the day is there again. Kept per device ({ day, id }). */
+function impulseById(id){ if(/^h-/.test(id || '')) return holidayCard(id.slice(2)); return IMPULSE_CARDS.find(c=>c.id === id) || null; }
+function impulseRecentAdd(id){
+  let r = [];
+  try{ r = JSON.parse(localStorage.getItem(IMPULSE_RECENT_KEY) || '[]'); }catch(e){}
+  r = r.filter(x=>x !== id).concat(id).slice(-12);
+  try{ localStorage.setItem(IMPULSE_RECENT_KEY, JSON.stringify(r)); }catch(e){}
+}
+function impulseDayRec(){
+  let rec = null;
+  try{ rec = JSON.parse(localStorage.getItem(IMPULSE_DAYCARD_KEY) || 'null'); }catch(e){}
+  return rec && rec.day === dayKey(new Date()) ? impulseById(rec.id) : null;
+}
+function impulseDayCard(){
+  const kept = impulseDayRec(); if(kept) return kept;
+  const hol = holidayCardToday(), c = hol || impulseDraw();
+  if(hol) impulseRecentAdd(hol.id);
+  try{ localStorage.setItem(IMPULSE_DAYCARD_KEY, JSON.stringify({ day:dayKey(new Date()), id:c.id })); }catch(e){}
+  return c;
+}
+// a new card (never a feast-day card: that one is the card of the day), not one of the last twelve
 function impulseDraw(){
   let recent = [];
   try{ recent = JSON.parse(localStorage.getItem(IMPULSE_RECENT_KEY) || '[]'); }catch(e){}
-  // on a feast day its card comes first (once), then the normal cards
-  const hol = holidayCardToday();
-  if(hol && recent[recent.length - 1] !== hol.id && !(impulseCur && impulseCur.id === hol.id) && !recent.slice(-12).includes(hol.id)){
-    impulseCur = hol;
-    try{ localStorage.setItem(IMPULSE_RECENT_KEY, JSON.stringify(recent.concat(hol.id).slice(-12))); }catch(e){}
-    return hol;
-  }
   const pool = IMPULSE_CARDS.filter(c=>!recent.includes(c.id) && (!impulseCur || c.id !== impulseCur.id));
   impulseCur = (pool.length ? pool : IMPULSE_CARDS)[Math.floor(Math.random() * (pool.length || IMPULSE_CARDS.length))];
-  recent = recent.filter(id=>id !== impulseCur.id).concat(impulseCur.id).slice(-12);
-  try{ localStorage.setItem(IMPULSE_RECENT_KEY, JSON.stringify(recent)); }catch(e){}
+  impulseRecentAdd(impulseCur.id);
   return impulseCur;
 }
 function impulseCardHtml(c, mini){
@@ -4841,48 +4856,60 @@ function impulseCardHtml(c, mini){
     <div class="imp-win${BIZ && !cardHasRl(c) ? ' ph-note' : ''}">${impulsePicHtml(c)}</div>
     <img class="imp-frame" src="${CARD_FRONT}" alt="" draggable="false">
     <div class="imp-words"><p class="imp-text${(en ? c.en : c.de).length > 75 ? ' long' : ''}">${escapeHtml(en ? c.en : c.de)}</p>${by ? `<div class="imp-by">– ${escapeHtml(by)}</div>` : ''}</div>
-    ${impulseMode === 'start' ? '' : `<button class="imp-diary-btn imp-share-btn" onclick="event.stopPropagation(); impulseShare()" title="${d.shareBtn}" aria-label="${d.shareBtn}">${ico('share')}</button><button class="imp-diary-btn" onclick="event.stopPropagation(); impulseToDiary()" title="${d.impulseToDiary}" aria-label="${d.impulseToDiary}">${ico('book')}</button>`}
+    ${`<button class="imp-diary-btn imp-share-btn" onclick="event.stopPropagation(); impulseShare()" title="${d.shareBtn}" aria-label="${d.shareBtn}">${ico('share')}</button><button class="imp-diary-btn" onclick="event.stopPropagation(); impulseToDiary()" title="${d.impulseToDiary}" aria-label="${d.impulseToDiary}">${ico('book')}</button>`}
   </div>`;
 }
-// the card that was drawn last (stays available: the mini card on the mindfulness page opens it again)
+// the card of the day if there is one, otherwise the card drawn last (for the mini card on the mindfulness page)
 function impulseLast(){
+  const day = impulseDayRec(); if(day) return day;
   let recent = [];
   try{ recent = JSON.parse(localStorage.getItem(IMPULSE_RECENT_KEY) || '[]'); }catch(e){}
-  const id = recent[recent.length - 1];
-  if(/^h-/.test(id || '')) return holidayCard(id.slice(2));
-  return IMPULSE_CARDS.find(c=>c.id === id) || null;
+  return impulseById(recent[recent.length - 1]);
 }
-/* mode 'start': the card that greets once a day – a tap anywhere puts it away.
-   mode 'medi': tap beside the card to put it away, swipe the card for a new one, the small book puts it into the diary. */
-let impulseMode = 'medi';
+/* mode 'start': the card that greets at the opening – a tap anywhere puts it away.
+   mode 'medi': tap beside the card to put it away.
+   In both: swipe left for a new card, right to go back; share and the small book (into the diary) are on the card. */
+let impulseMode = 'medi', impulseHist = [], impulseSwipeAt = 0;
 function impulseShow(c, mode, anim){
   impulseCur = c; impulseMode = mode || 'medi';
   const box = document.getElementById('impulse-card');
   const turn = (anim || 'flip') === 'flip';
   box.innerHTML = `<div class="imp-turn${turn ? ' turning' : ''}">${impulseCardHtml(c)}<img class="imp-turn-back" src="${CARD_BACK}" alt=""></div>`
-    + (impulseMode === 'medi' ? `<div class="imp-hint">${t().impulseSwipeHint}</div>` : `<div class="imp-hint">${t().impulseTapHint}</div>`);
+    + `<div class="imp-hint">${impulseMode === 'medi' ? t().impulseSwipeHint : t().impulseTapSwipeHint}</div>`;
   box.classList.remove('flip', 'from-left', 'from-right'); void box.offsetWidth; box.classList.add(anim || 'flip');
   impulseBindSwipe();
   openModal('impulse-modal');
 }
-function impulseOpen(){ const last = impulseLast(); impulseShow(last || impulseDraw(), 'medi'); }
+// opens with the card of the day; the swiped cards are remembered until the card is put away
+function impulseShowDay(mode){ const c = impulseDayCard(); impulseHist = [c]; impulseShow(c, mode); }
+function impulseOpen(){ impulseShowDay('medi'); }
 function impulseNext(dir){
+  if(dir < 0 && impulseHist.length < 2) return; // already at the card of the day
   const el = document.getElementById('imp-card-el');
   if(el){ el.classList.add(dir > 0 ? 'out-left' : 'out-right'); }
-  setTimeout(()=>{ impulseShow(impulseDraw(), 'medi', dir > 0 ? 'from-right' : 'from-left'); if(document.getElementById('medi-modal').classList.contains('open')) renderMeditationen(); }, 220);
+  setTimeout(()=>{
+    let c;
+    if(dir > 0){ c = impulseDraw(); impulseHist.push(c); }
+    else { impulseHist.pop(); c = impulseHist[impulseHist.length - 1]; }
+    impulseShow(c, impulseMode, dir > 0 ? 'from-right' : 'from-left');
+    if(document.getElementById('medi-modal').classList.contains('open')) renderMeditationen();
+  }, 220);
 }
+// the swipe starts on the card; it may end anywhere (with a mouse the pointer leaves the card), so the end is heard on the document
+let impulseDrag = null;
 function impulseBindSwipe(){
   const el = document.getElementById('imp-card-el');
-  if(!el || impulseMode !== 'medi') return;
-  let x0 = null, y0 = 0;
-  el.addEventListener('pointerdown', e=>{ x0 = e.clientX; y0 = e.clientY; });
-  el.addEventListener('pointerup', e=>{
-    if(x0 === null) return;
-    const dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
-    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) impulseNext(dx < 0 ? 1 : -1);
-  });
-  el.addEventListener('pointercancel', ()=>{ x0 = null; });
+  if(!el) return;
+  el.addEventListener('pointerdown', e=>{ impulseDrag = { x:e.clientX, y:e.clientY }; });
 }
+document.addEventListener('pointerup', e=>{
+  const g = impulseDrag; impulseDrag = null;
+  if(!g || !document.getElementById('impulse-modal').classList.contains('open')) return;
+  const dx = e.clientX - g.x, dy = e.clientY - g.y;
+  // a swipe is no tap: the start card must not close (the click on the backdrop comes right after)
+  if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5){ impulseSwipeAt = Date.now(); impulseNext(dx < 0 ? 1 : -1); }
+});
+document.addEventListener('pointercancel', ()=>{ impulseDrag = null; });
 // once a day, on the first start of the app, a card greets the person
 /* 18.11.2026 (feedback, wish of the user): new trophies and a new rank come to the front again – at the next opening of the app, one per
    opening (several: the oldest first, the next one at the next opening); without news the impulse card comes. Switch in the settings
@@ -4921,7 +4948,7 @@ function maybeShowImpulseCard(){
   try{ last = localStorage.getItem(IMPULSE_DAY_KEY) || ''; }catch(e){}
   // 18.11.2026 (wish of the user): the card comes at every opening – unless a new trophy or rank comes first (startNewsShow)
   try{ localStorage.setItem(IMPULSE_DAY_KEY, today); }catch(e){}
-  impulseShow(impulseDraw(), 'start');
+  impulseShowDay('start'); // 2.24.0: always the card of the day
   return true;
 }
 /* The card as a picture (an SVG with everything written in), so the real card lands in the diary – like the wheel */
@@ -6010,8 +6037,8 @@ Object.assign(I18N.de, {"diaryStartWriting": "Jetzt schreiben", "diaryGoTo": "Se
 Object.assign(I18N.en, {"diaryStartWriting": "Start writing", "diaryGoTo": "Choose a page", "diaryFirstPage": "First", "diaryLastPage": "Last", "diaryOpenPage": "Open", "diaryStickers": "Stickers", "stickerNames": {"lotus": "Blue lotus", "lemon": "Lemon", "cherry": "Cherry branch", "stones": "Stone tower", "hearts": "Hearts", "bowl": "Singing bowl", "leaf": "Leaf"}});
 Object.assign(I18N.de, {"impulseIntro": "Zieh eine Karte – sie schenkt dir einen Gedanken für deinen Tag.", "impulseDrawBtn": "Impulskarte ziehen", "impulseTitleCard": "Deine Impulskarte", "impulseNew": "Neue Karte ziehen", "impulseToDiary": "Ins Tagebuch", "impulseClose": "Schließen", "impulseDiaryHead": "Impulskarte vom {date}:", "impulseSaved": "Die Karte steht jetzt in deinem Tagebuch.", "impulsePlaceholder": "PLATZHALTER"});
 Object.assign(I18N.en, {"impulseIntro": "Draw a card – it gives you a thought for your day.", "impulseDrawBtn": "Draw an impulse card", "impulseTitleCard": "Your impulse card", "impulseNew": "Draw a new card", "impulseToDiary": "Add to diary", "impulseClose": "Close", "impulseDiaryHead": "Impulse card from {date}:", "impulseSaved": "The card is now in your diary.", "impulsePlaceholder": "PLACEHOLDER"});
-Object.assign(I18N.de, {"impulseIntro": "Tippe auf die Karte und zieh dir einen Gedanken für deinen Tag.", "impulseIntroAgain": "Tippe auf die Karte, um sie wieder anzusehen. Wische sie zur Seite, um eine neue zu ziehen.", "impulseSwipeHint": "Zur Seite wischen für eine neue Karte", "impulseTapHint": "Antippen zum Schließen"});
-Object.assign(I18N.en, {"impulseIntro": "Tap the card and draw a thought for your day.", "impulseIntroAgain": "Tap the card to see it again. Swipe it aside to draw a new one.", "impulseSwipeHint": "Swipe aside for a new card", "impulseTapHint": "Tap to close"});
+Object.assign(I18N.de, {"impulseIntro": "Tippe auf die Karte und zieh dir einen Gedanken für deinen Tag.", "impulseIntroAgain": "Tippe auf die Karte, um deine Karte des Tages wieder anzusehen. Nach links wischen zieht eine neue, nach rechts geht es zurück.", "impulseSwipeHint": "Nach links wischen für eine neue Karte, nach rechts zurück", "impulseTapHint": "Antippen zum Schließen", "impulseTapSwipeHint": "Antippen zum Schließen · nach links wischen für eine neue Karte"});
+Object.assign(I18N.en, {"impulseIntro": "Tap the card and draw a thought for your day.", "impulseIntroAgain": "Tap the card to see your card of the day again. Swipe left for a new one, right to go back.", "impulseSwipeHint": "Swipe left for a new card, right to go back", "impulseTapHint": "Tap to close", "impulseTapSwipeHint": "Tap to close · swipe left for a new card"});
 Object.assign(I18N.de, {"diaryNewBook": "Neues Tagebuch starten", "diaryNewBookText": "In welchem Format möchtest du schreiben? Das gilt für das ganze Buch.", "diaryPortrait": "Hochformat", "diaryLandscape": "Querformat"});
 Object.assign(I18N.en, {"diaryNewBook": "Start a new diary", "diaryNewBookText": "Which format would you like to write in? It applies to the whole book.", "diaryPortrait": "Portrait", "diaryLandscape": "Landscape"});
 Object.assign(I18N.de, {"diaryKindText": "Was für ein Tagebuch möchtest du?\n\nGeführt: jeden Tag eine Seite mit ein paar festen Fragen – morgens, abends oder beides.\nLeer: freie Seiten mit Linien, Punkten, Karo oder ganz leer.\n\nFreie Seiten kannst du auch im geführten Tagebuch jederzeit einfügen.", "diaryGuided": "Geführtes Tagebuch", "diaryFree": "Leeres Tagebuch", "diaryKind": "Art des Tagebuchs", "guidedWhen": "Geführt", "guidedMorning": "Morgens", "guidedEvening": "Abends", "guidedBoth": "Beides", "diaryGuidedPage": "Geführte Seite", "g_dank": "Dafür bin ich dankbar", "g_ziel": "Das macht heute zu einem guten Tag", "g_satz": "Mein Satz für heute", "g_mom": "Drei schöne Momente heute", "g_besser": "Was ich morgen anders mache", "cardsTitle": "Meine Impulskarten", "storageUse": "Speicher auf diesem Gerät: {mb} MB von {max} MB ({p} %).", "storageParts": "Davon Fotos {photos} MB · Impulskarten {cards} MB · Zeichnungen {draw} MB · alles andere {rest} MB", "diaryPaper": "Papier","diaryPaperFancy": "Verziert", "diaryPaperPlain": "Schlicht", "guidedOnePerDay": "Für heute gibt es schon eine geführte Seite. Wenn du mehr schreiben möchtest, füge über „Neue Seite“ eine leere Seite ein."});

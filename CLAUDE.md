@@ -213,7 +213,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 - Veröffentlicht über **GitHub Pages** aus diesem Repository (Branch `main`, Ordner `/`):
   https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 - Ein Commit + Push auf `main` ist die Veröffentlichung; nach 1–2 Minuten ist es live.
-- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.23.6`) und `APP_BUILD` anpassen.
+- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.24.0`) und `APP_BUILD` anpassen.
   Die Version steht unten in der App.
 
 ## Neu seit 1.55.0 (iPad, Wischen, Tagebuch, Sticker, Impulskarten)
@@ -1325,6 +1325,14 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
 - **2.23.5 (21.11.2026) Alle Lady-Schneiderbüsten gleich (Hinweis der Nutzerin: „alle haben andere Proportionen“):** In den Bildern steckten zwei Büsten-Größen (Blusen, Advent, Seladon, Smaragd ~20 % größer auf kürzerem Ständer). Alle neun Outfits neu als `rt2/dress-<datei>-p.webp` (`RT_DRESS_FILE` per `Object.assign`): Hals gleich breit (46 px), Ständerkopf gleich hoch, Füße auf derselben Linie (y 930); zu kurz → Holzstab verlängert, zu lang → Rock gestaucht (höchstens 10 % der Höhe), Schuhe unverändert. Kariert steht ~2 % höher (sonst zu stark gestaucht), Grau an den Schuhen entfernt. `DRESS_BF` je `-p`-Bild (0,845, Kariert 0,891), die Regel `--dh` × 0,86 von 2.23.4 entfällt. Broschen neu gesetzt (`.dress-<art>` `--bx/--by`); von Hand verschobene Broschen merken sich ihre Lage jetzt je Bild (`broochKey`), starten also neu. Skripte `norm.py` (Angleichen), `degrey.py` (Grau an Schuhen) in `Lebensrad APP/eWolfe-Skripte/`. Bild `vorschlag/lady-bueste-gleich.png`.
 - **2.23.6 (27.11.2026) Wünsche der Nutzerin:** Freude-Sonne in Gentleman, Lady und CCA immer fest in Bronze und obenauf – auch unberührt (die Deckkraft 0,45 gilt dort nicht mehr); „unberührt“ zeigt sich stattdessen an der leeren Spur (`.range-joy.untouched` ohne Füllung). Mystery unverändert.
     Atemgeräusch in Box Breathing und 4-7-8 15 % lauter gegenüber der Musik (`BREATH_VOL` 1,05 × 1,15). Neues aufklappbares Kästchen „Wofür ist sie gut?“ (`mediUseHtml`, `mediToggleUse`, `info.use` in `mediBoxInfo`/`ex478Info`, Titel `mediUseHead`, de/en) über „Mehr über die Übung“, immer zu, bis man es öffnet: Box = ruhige Wachheit, vor Prüfungen/Gesprächen; 4-7-8 = Runterkommen, abends/Einschlafen, eher nicht vor wichtigen Aufgaben, bei Schwindel kürzer zählen (3-5-6). Texte selbst geschrieben nach einer von der Nutzerin gefundenen Erklärung (fachlich geprüft, „macht müde“ abgeschwächt).
+- **2.24.0 (2.12.2026) Karte des Tages (Wunsch der Nutzerin: Adventskarten kamen nur einmal und waren beim Start nicht teilbar):** Die erste Karte eines Tages ist die
+    Karte des Tages (`impulseDayCard`, je Gerät `ewolfe_impulse_daycard` = `{ day, id }`, Tag über `dayKey`): an Feiertagen und im Advent die Feiertagskarte (`holidayCardToday`),
+    sonst eine gezogene. Sie kommt bei **jedem Öffnen** der App (`maybeShowImpulseCard` → `impulseShowDay('start')`) und auf der Achtsamkeits-Seite (`impulseOpen`).
+    `impulseDraw` zieht nur noch normale Karten (nie die Feiertagskarte). **Wischen** in beiden Ansichten: nach links = neue Karte, nach rechts = zurück (`impulseHist`, Karte für
+    Karte bis zur Tageskarte, dort bleibt sie). Das Ende des Wischens hört das Dokument (`impulseDrag`; mit der Maus endet es neben der Karte), ein Wischen schließt die Startkarte
+    nicht (`impulseSwipeAt`, 0,5 s), Antippen schon. **Teilen und Tagebuch** jetzt auch auf der Startkarte. Hinweise `impulseSwipeHint`, neu `impulseTapSwipeHint`, `impulseIntroAgain`
+    (de/en). Test `t2240-tageskarte.py` in `eWolfe-Skripte` (Advent = echtes Datum, gewöhnlicher Tag mit gestellter Uhr; Chromium + WebKit); `t2230-start.py` läuft weiter.
+    Offen: auf iPhone/iPad prüfen, ob das Wischen mit dem Finger sauber geht; Richtung auf Wunsch tauschbar.
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
