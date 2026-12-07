@@ -213,7 +213,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 - Veröffentlicht über **GitHub Pages** aus diesem Repository (Branch `main`, Ordner `/`):
   https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 - Ein Commit + Push auf `main` ist die Veröffentlichung; nach 1–2 Minuten ist es live.
-- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.24.0`) und `APP_BUILD` anpassen.
+- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.25.0`) und `APP_BUILD` anpassen.
   Die Version steht unten in der App.
 
 ## Neu seit 1.55.0 (iPad, Wischen, Tagebuch, Sticker, Impulskarten)
@@ -1333,6 +1333,17 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     nicht (`impulseSwipeAt`, 0,5 s), Antippen schon. **Teilen und Tagebuch** jetzt auch auf der Startkarte. Hinweise `impulseSwipeHint`, neu `impulseTapSwipeHint`, `impulseIntroAgain`
     (de/en). Test `t2240-tageskarte.py` in `eWolfe-Skripte` (Advent = echtes Datum, gewöhnlicher Tag mit gestellter Uhr; Chromium + WebKit); `t2230-start.py` läuft weiter.
     Offen: auf iPhone/iPad prüfen, ob das Wischen mit dem Finger sauber geht; Richtung auf Wunsch tauschbar.
+- **2.25.0 (7.12.2026) Offline-Modus (Wunsch der Nutzerin: die App soll auch ohne Internet gehen):** neue Datei `sw.js` (Service Worker), angemeldet in
+    `swInit()` 3 s nach dem Start (nur http/https). Die Seite selbst (`index.html`) kommt immer zuerst aus dem Netz (Updates wie bisher sofort), nur ohne Netz
+    aus dem Speicher (`ewolfe-shell-v1`, gespeichert unter der Ordner-Adresse). Bilder, Schriften, Manifeste: aus dem Speicher und im Hintergrund erneuert
+    (`ewolfe-assets-v1`, stale-while-revalidate). Supabase und alles Fremde geht nie durch den Cache. Audio/Video in Stücken (Range) bleibt beim Browser:
+    **Meditations-Audios brauchen weiter Internet**. Die Seite schickt dem Service Worker die Liste aller schon geladenen Dateien (`ew-cache`, gleich und nach
+    20 s noch einmal), damit sie ab dem ersten Start offline da sind. Anmeldung: ohne Netz bleibt man angemeldet (Netzfehler = Status 0, kein Abmelden),
+    der Sync wartet und läuft beim `online`-Ereignis. Neu anmelden geht ohne Netz weiterhin nicht (gewollt). Neue Cache-Namen (`-v2`) räumen alte weg.
+    Test `t2250-offline.py` (Chromium: ohne Netz starten, angemeldet bleiben, Daten/Bilder/Schrift, Eintrag ohne Netz, wieder online → Sync, zweites Gerät;
+    WebKit: Server angehalten → App startet aus dem Speicher). **Achtung für alle Tests in WebKit:** unter dem Service Worker fängt `ctx.route` Supabase nicht
+    mehr ab (Anfragen gehen an den echten Server, der die Test-Anmeldung ablehnt) → in WebKit-Tests `new_context(service_workers='block')` setzen;
+    `set_offline` lädt in WebKit gar keine Seite. Offen: auf iPhone/iPad prüfen (zum Home-Bildschirm, Flugmodus).
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
