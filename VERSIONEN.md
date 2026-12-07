@@ -1344,6 +1344,9 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     WebKit: Server angehalten → App startet aus dem Speicher). **Achtung für alle Tests in WebKit:** unter dem Service Worker fängt `ctx.route` Supabase nicht
     mehr ab (Anfragen gehen an den echten Server, der die Test-Anmeldung ablehnt) → in WebKit-Tests `new_context(service_workers='block')` setzen;
     `set_offline` lädt in WebKit gar keine Seite. Offen: auf iPhone/iPad prüfen (zum Home-Bildschirm, Flugmodus).
+- **2.25.1 (7.12.2026) Adventskarte 7. Dezember neu (Wunsch der Nutzerin):** `HOLIDAY_CARDS.adv7` statt „Mach heute einen Spaziergang und such dir drei
+    schöne Lichter.“ jetzt „Achte heute auf drei Lichter, die dir begegnen – eine Kerze, ein Fenster, ein Lächeln.“ (en: „Notice three lights you come across
+    today – a candle, a window, a smile.“). Gewählt aus drei Vorschlägen (Fassung C): geht auch ohne Spaziergang, „Lächeln“ leitet zur Lucia-Karte (13.12.) über.
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
