@@ -13,7 +13,10 @@ Der Nutzer ist kein Entwickler. Erkläre Schritte einfach und auf Deutsch.
 eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hilfe (Betreiber: eWolfe GbR). Nie als Werk einer einzelnen
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
-## Übergabe – Stand 27.11.2026 (Version 2.23.5 live, gepusht; Supabase-Migration `coach_license` live) – zuerst lesen
+## Übergabe – Stand 07.12.2026 (Version 2.25.0 live, gepusht; Supabase-Migration `coach_license` live) – zuerst lesen
+- **Neu (30.11.–7.12.2026):** 2.24.0 Karte des Tages, **2.25.0 Offline-Modus** (`sw.js`); Business Case intern/extern, Lebensrad-Fragebogen (Entwurf),
+  Discord-Post, Ausgang wie bei Habivale (offene Themenordner oben, Erledigtes in `Ausgang/veraltet/`). Einzelheiten: Handoff-Eintrag vom 07.12.2026.
+  **Tests:** alle Playwright-Kontexte mit `service_workers='block'` (sonst fängt WebKit Supabase unter dem Service Worker nicht mehr ab).
 - **Zuletzt (2.20.0 → 2.23.5, 16.–21.11.2026):** Freude-Regler, Hunde neben dem Regal, Lady-Broschen neu, Coach-Bereich „Gespräch“, Steckbrief/Termin, Coach-Lizenz, Trophäe/Impulskarte beim Öffnen, Lady-Büsten einheitlich (siehe Versionseinträge). Handoff-Eintrag vom 27.11.2026.
 - **Präsentationen (27.11.):** `eWolfe-Präsentationen/intern/` (Use Cases, Gesamt) und `extern/` (CCA-Decks zum Weitergeben), alte Fassungen in `veraltet/`, Bauskript und `bilder/` bleiben oben. Use Cases neu als `intern/2026-11-27-usecase-1…3` (.pptx + PDF, mit Gespräch, Steckbrief, Lizenz, Trophäe beim Öffnen). **Als Nächstes:** Gesamtpräsentation, danach die vier CCA-Decks (nur was die Nutzerin in den Use Cases freigegeben hat).
 - **Davor (2.19.0):** Persönlichkeitstest mit sechs Antworten ohne Mitte; alte Ergebnisse/Entwürfe mit fünf bleiben gültig (`steps`). Handoff-Nachtrag vom 16.11.2026.
