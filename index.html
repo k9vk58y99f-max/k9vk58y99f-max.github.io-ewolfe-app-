@@ -2170,6 +2170,10 @@ html.theme-retreat .lib-news{ background:#fffdf8; }
 .coach-code{ font-family:ui-monospace, Menlo, monospace; font-size:16px; letter-spacing:0.06em; flex:1 1 auto; }
 .coach-cname{ flex:1 1 160px; display:flex; flex-direction:column; min-width:0; }
 .coach-cname small{ opacity:0.7; font-size:12px; }
+/* 9.12.2026 (wish of the user): a tap on the client's name opens the client, like "View" */
+.coach-namebtn{ background:none; border:none; padding:4px 0; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
+.coach-namebtn b{ text-decoration:underline; text-decoration-color:transparent; text-underline-offset:3px; transition:text-decoration-color .15s; }
+.coach-namebtn:hover b, .coach-namebtn:focus-visible b{ text-decoration-color:var(--gold); }
 .coach-mini{ padding:6px 12px !important; min-height:0 !important; font-size:13px !important; width:auto !important; }
 .coach-mini.on{ box-shadow:inset 0 0 0 2px var(--gold); }
 .coach-back{ align-self:flex-start; width:auto !important; }
@@ -2891,7 +2895,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.26.0';
+const APP_VERSION = '2.26.1';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -12680,7 +12684,7 @@ async function coachAreaRender(){
     + `<button class="primary-btn settings-row" id="coach-invite" ${full || coachLicState(coachMe).s === 'over' ? 'disabled' : ''}>${full ? c.noSlots : c.invite}</button>`;
   if((invites || []).length) h += `<h3 class="coach-h">${c.invitesHead}</h3><p class="settings-note">${c.inviteHint}</p>`
     + invites.map(v=>`<div class="coach-row"><span class="coach-code">${coachEsc(v.code)}</span><button class="ghost-btn coach-mini" data-copy="${coachEsc(v.code)}">${c.copy}</button><button class="ghost-btn coach-mini" data-delinv="${coachEsc(v.code)}">${c.del}</button></div>`).join('');
-  h += `<h3 class="coach-h">${c.clientsHead}</h3>` + (active.length ? active.map((x, i)=>`<div class="coach-row coach-client"><div class="coach-cname"><b>${nm(x, i)}</b><small>${x.at ? c.updated.replace('{date}', coachDate(x.at)) : c.notYet}</small></div>
+  h += `<h3 class="coach-h">${c.clientsHead}</h3>` + (active.length ? active.map((x, i)=>`<div class="coach-row coach-client"><button type="button" class="coach-cname coach-namebtn" data-view="${x.link.id}"><b>${nm(x, i)}</b><small>${x.at ? c.updated.replace('{date}', coachDate(x.at)) : c.notYet}</small></button>
       <button class="ghost-btn coach-mini" data-view="${x.link.id}">${c.view}</button><button class="ghost-btn coach-mini" data-end="${x.link.id}" data-name="${nm(x, i)}">${c.end}</button></div>`).join('') : `<p class="settings-note">${c.noClients}</p>`);
   if(ended.length) h += `<h3 class="coach-h">${c.endedHead}</h3>` + ended.map(x=>`<p class="settings-note">${c.client} · ${c.endedOn.replace('{date}', coachDate(x.link.ended_at))}</p>`).join('');
   // 17.11.2026: notes of connections that are no longer active – kept ones can be read and deleted, undecided ones are asked about (variant C)
@@ -12688,7 +12692,7 @@ async function coachAreaRender(){
   const off = Object.keys(N).filter(k=>!activeIds.has(k) && coachNotesHas(N[k]));
   const kept = off.filter(k=>N[k].kept && N[k].kept.v), ask = off.filter(k=>!(N[k].kept && N[k].kept.v));
   if(kept.length) h += `<h3 class="coach-h">${c.notesHead}</h3>` + kept.map(k=>{ const L = (links || []).find(l=>String(l.id) === k), nm = coachEsc((N[k].who && N[k].who.name) || c.client);
-    return `<div class="coach-row"><div class="coach-cname"><b>${nm}</b><small>${L && L.ended_at ? c.endedOn.replace('{date}', coachDate(L.ended_at)) : ''}</small></div><button class="ghost-btn coach-mini" data-notes="${coachEsc(k)}">${c.notesView}</button><button class="ghost-btn coach-mini" data-notesdel="${coachEsc(k)}">${c.notesDelete}</button></div>`; }).join('');
+    return `<div class="coach-row"><button type="button" class="coach-cname coach-namebtn" data-notes="${coachEsc(k)}"><b>${nm}</b><small>${L && L.ended_at ? c.endedOn.replace('{date}', coachDate(L.ended_at)) : ''}</small></button><button class="ghost-btn coach-mini" data-notes="${coachEsc(k)}">${c.notesView}</button><button class="ghost-btn coach-mini" data-notesdel="${coachEsc(k)}">${c.notesDelete}</button></div>`; }).join('');
   body.innerHTML = h;
   body.querySelectorAll('[data-notes]').forEach(b=>{ b.onclick = ()=>{ coachView = { id:b.dataset.notes, ended:true }; coachEndedRender(); }; });
   body.querySelectorAll('[data-notesdel]').forEach(b=>{ b.onclick = ()=>coachNotesDeleteAsk(b.dataset.notesdel); });

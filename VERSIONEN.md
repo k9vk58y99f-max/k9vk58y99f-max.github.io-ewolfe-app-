@@ -1356,6 +1356,9 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     Thema als Überschrift und Notiz darunter. Die allgemeine „Notiz zum Gespräch“ bleibt. Nach beendeter Verbindung: Notizen nur zum Lesen.
     Test `tcoach.py` (Chromium + WebKit, Rechner und Handy: Notiz speichern, bleibt nach Abhaken, eigenes Thema in „Eigene Themen“, Gespräch speichern
     mit Notiz, frühere Gespräche, beendete Verbindung ohne Eingabefelder, keine Fehler).
+- **2.26.1 (9.12.2026) Name der Klientin anklickbar (Wunsch der Nutzerin):** im Coach-Bereich öffnet ein Tipp auf den Namen (`.coach-namebtn`,
+    `data-view`) die Person wie „Ansehen“; bei aufbewahrten Notizen beendeter Verbindungen öffnet der Name die Notizen (`data-notes`). Getestet in
+    Chromium und WebKit (`tname.py`, Supabase-Antworten im Browser nachgebaut).
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
