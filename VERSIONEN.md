@@ -1347,6 +1347,15 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
 - **2.25.1 (7.12.2026) Adventskarte 7. Dezember neu (Wunsch der Nutzerin):** `HOLIDAY_CARDS.adv7` statt „Mach heute einen Spaziergang und such dir drei
     schöne Lichter.“ jetzt „Achte heute auf drei Lichter, die dir begegnen – eine Kerze, ein Fenster, ein Lächeln.“ (en: „Notice three lights you come across
     today – a candle, a window, a smile.“). Gewählt aus drei Vorschlägen (Fassung C): geht auch ohne Spaziergang, „Lächeln“ leitet zur Lucia-Karte (13.12.) über.
+- **2.26.0 (9.12.2026) Coach-Bereich groß, Themen gegliedert, Notiz je Thema (Wünsche der Nutzerin):** Auf dem Rechner (ab 900 × 560 px) ist das
+    Coach-Fenster fast bildschirmgroß (`#coach-modal .coach-modal`: Breite 100vw − 64 px, Höhe 100 % − 40 px). Im Reiter „Gespräch“ stehen die gemerkten
+    Themen in Gruppen (`COACH_TGROUPS`, `coachTopicGroup` nach dem Schlüssel `w:`/`p:`/`g:`/`h:`, sonst eigenes Thema): Zum Lebensrad, Zur Persönlichkeit,
+    Zu den Zielen, Zum Habit Tracker, Eigene Themen (dort auch das Eingabefeld für neue). Das Thema ist die Überschrift (fett), darunter ein eigenes
+    Notizfeld (`topic.note`, wächst mit, speichert wie die Gesprächsnotiz mit `mt` – reist im Sync mit, `coachNotesMerge` nimmt das ganze Thema nach `mt`).
+    Bei Zielen steht der Bereich klein unter dem Thema. „Gespräch speichern“ nimmt die Notiz je Thema in das Gespräch mit; „Frühere Gespräche“ zeigen
+    Thema als Überschrift und Notiz darunter. Die allgemeine „Notiz zum Gespräch“ bleibt. Nach beendeter Verbindung: Notizen nur zum Lesen.
+    Test `tcoach.py` (Chromium + WebKit, Rechner und Handy: Notiz speichern, bleibt nach Abhaken, eigenes Thema in „Eigene Themen“, Gespräch speichern
+    mit Notiz, frühere Gespräche, beendete Verbindung ohne Eingabefelder, keine Fehler).
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 

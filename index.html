@@ -2258,6 +2258,21 @@ html.theme-retreat .tb-page{ --rt-sage-d:#7A0B25; --gold:#7A0B25; }
 .coach-of{ display:flex; align-items:center; gap:6px; }
 #coach-body .coach-of .small-input{ width:4.2em; flex:none; text-align:center; }
 @media (prefers-reduced-motion: reduce){ .coach-badge.pop{ animation:none; } }
+/* 9.12.2026 (wish of the user): on a computer the coach area is almost as big as the screen */
+@media (min-width:900px) and (min-height:560px){
+  #coach-modal .coach-modal{ max-width:none; width:calc(100vw - 64px); height:calc(100% - 40px); max-height:none; }
+}
+/* 9.12.2026 (wish of the user): kept topics grouped by where they come from; each topic a heading with its own note below */
+.coach-tgroup{ margin:14px 0 2px; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--gold-text, var(--gold)); display:flex; align-items:center; gap:6px; }
+.coach-topic{ flex-wrap:wrap; }
+.coach-topic .ct-txt{ font-size:var(--fs-sub); font-weight:600; line-height:1.3; }
+.coach-topic.done .ct-txt{ font-weight:400; }
+#coach-body textarea.ct-note{ flex:1 1 100%; margin:2px 0 0 26px; width:calc(100% - 26px); min-height:0; resize:vertical; font:inherit; font-size:var(--fs-text); line-height:1.45; }
+.ct-noteview{ flex:1 1 100%; margin:2px 0 0 26px; font-size:var(--fs-text); line-height:1.45; overflow-wrap:anywhere; }
+.coach-stopics{ list-style:none; padding-left:0; }
+.coach-stopics li{ margin:6px 0; }
+.coach-stopics .st-h{ font-weight:600; }
+.coach-stopics .st-n{ margin:2px 0 0 18px; }
 
 /* ===== 15.11.2026: the CCA designs – dark (theme-cca) and light (theme-cca theme-cca-light), like the CCA growth assessment:
    near-black or warm white, gold in a gradient, Manrope for everything (bold headings in normal writing, small spaced capitals in gold
@@ -2876,7 +2891,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.25.1';
+const APP_VERSION = '2.26.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -2940,7 +2955,7 @@ function ensureBuiltInMeditations(st){
   return st;
 }
 function isBuiltInMeditation(id){ return DEFAULT_MEDITATIONEN.some(m=>m.builtIn && m.id === id); }
-const APP_BUILD = '2026-12-07';
+const APP_BUILD = '2026-12-09';
 /* ================= i18n ================= */
 const I18N = {
   de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse. Tippe im Lebensrad auf einen Bereich, um eines anzulegen.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um den Bereich zu öffnen.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
@@ -12365,7 +12380,7 @@ de:{ head:'Coach', needLogin:'Melde dich an, um dich mit einem Coach zu verbinde
   err_not_coach:'Dieses Konto ist kein Coach-Konto.', err_not_admin:'Nur für den Betreiber.', err:'Das hat nicht geklappt. Bitte versuche es noch einmal.',
   tab_talk:'Gespräch', talkPrivate:'Nur für dich sichtbar. {name} sieht deine Notizen nicht.', talkTopics:'Themen fürs nächste Gespräch', talkCount:'{n} von {m} angesprochen',
   talkNone:'Noch keine Themen. Merke dir in den anderen Reitern Themen mit „＋ Als Thema merken“ oder schreib unten ein eigenes.', talkDoneOn:'✓ angesprochen am {date}',
-  talkOwnPh:'Eigenes Thema …', talkAdd:'Thema hinzufügen', talkOwn:'eigenes Thema', talkNote:'Notiz zum Gespräch', talkNotePh:'Was wurde besprochen? Was ist vereinbart?',
+  tgW:'Zum Lebensrad', tgP:'Zur Persönlichkeit', tgG:'Zu den Zielen', tgH:'Zum Habit Tracker', tgO:'Eigene Themen', topicNotePh:'Notiz zu diesem Thema …', talkOwnPh:'Eigenes Thema …', talkAdd:'Thema hinzufügen', talkOwn:'eigenes Thema', talkNote:'Notiz zum Gespräch', talkNotePh:'Was wurde besprochen? Was ist vereinbart?',
   talkSave:'Gespräch speichern', talkSaved:'Gespräch gespeichert', talkNothing:'Hake ein Thema ab oder schreib eine Notiz – dann lässt sich das Gespräch speichern.',
   talkEarlier:'Frühere Gespräche', talkTopicsN:'{n} angesprochen', talkDelSession:'Gespräch löschen', talkDelAsk:'Dieses Gespräch löschen? Das lässt sich nicht rückgängig machen.',
   talkEdit:'Thema bearbeiten', tEdit:'Bearbeiten', tDel:'Löschen', tSave:'Speichern', markTopic:'＋ Als Thema merken', marked:'✓ Gemerkt', markedToast:'Thema gemerkt',
@@ -12416,7 +12431,7 @@ en:{ head:'Coach', needLogin:'Sign in to connect with a coach.', loading:'Loadin
   err_not_coach:'This account is not a coach account.', err_not_admin:'For the operator only.', err:'That did not work. Please try again.',
   tab_talk:'Session', talkPrivate:'Only visible to you. {name} does not see your notes.', talkTopics:'Topics for the next session', talkCount:'{n} of {m} discussed',
   talkNone:'No topics yet. Keep topics in the other tabs with “＋ Keep as topic”, or write your own below.', talkDoneOn:'✓ discussed on {date}',
-  talkOwnPh:'Your own topic …', talkAdd:'Add topic', talkOwn:'own topic', talkNote:'Session note', talkNotePh:'What was discussed? What was agreed?',
+  tgW:'Life wheel', tgP:'Personality', tgG:'Goals', tgH:'Habit tracker', tgO:'Your own topics', topicNotePh:'Note on this topic …', talkOwnPh:'Your own topic …', talkAdd:'Add topic', talkOwn:'own topic', talkNote:'Session note', talkNotePh:'What was discussed? What was agreed?',
   talkSave:'Save session', talkSaved:'Session saved', talkNothing:'Tick a topic or write a note – then the session can be saved.',
   talkEarlier:'Earlier sessions', talkTopicsN:'{n} discussed', talkDelSession:'Delete session', talkDelAsk:'Delete this session? This cannot be undone.',
   talkEdit:'Edit topic', tEdit:'Edit', tDel:'Delete', tSave:'Save', markTopic:'＋ Keep as topic', marked:'✓ Kept', markedToast:'Topic kept',
@@ -12854,25 +12869,41 @@ function coachPersonaMarksHtml(data){
     return `<div class="coach-mrow"><span class="coach-hname">${coachEsc(nm)}</span><span class="coach-cnt">${val} %</span>${coachMarkBtn('p:' + T, c.mPersona.replace('{trait}', nm).replace('{v}', val), c.srcPersona)}</div>`;
   }).join('');
 }
+// 9.12.2026: the groups of kept topics, in this order – from the key of the topic (w: wheel, p: personality, g: goal, h: habit, empty: the coach's own)
+const COACH_TGROUPS = [['w', 'tgW'], ['p', 'tgP'], ['g', 'tgG'], ['h', 'tgH'], ['o', 'tgO']];
+function coachTopicGroup(x){ const k = (x && x.key || '').charAt(0); return x && x.key && 'wpgh'.indexOf(k) >= 0 && x.key.charAt(1) === ':' ? k : 'o'; }
 function coachTalkHtml(id, name, ended){
   const c = ct(), n = coachNotesFor(id), T = n.topics, done = T.filter(x=>x.done).length, S = n.sessions;
   let h = `<div class="coach-lock">🔒 ${c.talkPrivate.replace('{name}', coachEsc(name))}</div>`;
   if(ended) h += `<p class="settings-note">${c.talkEnded.replace('{name}', coachEsc(name))}</p>`;
   h += coachPlanHtml(n, name, ended); // 18.11.2026: profile and next appointment
   if(!ended || T.length) h += `<h3 class="coach-h coach-h2"><span>${c.talkTopics}</span>${T.length ? `<small>${c.talkCount.replace('{n}', done).replace('{m}', T.length)}</small>` : ''}</h3>`
-    + (T.length ? `<div class="coach-topics">${T.map(x=>`<div class="coach-topic${x.done ? ' done' : ''}"><label class="coach-check"><input type="checkbox" data-tdone="${x.id}" ${x.done ? 'checked' : ''} ${ended ? 'disabled' : ''}>`
-      + `<span><span class="ct-txt">${coachEsc(x.text)}</span>${x.src ? `<small class="ct-src">${coachEsc(x.src)}</small>` : ''}${x.done ? `<small class="ct-when">${c.talkDoneOn.replace('{date}', coachDate(x.done))}</small>` : ''}</span></label>`
+    + (T.length || !ended ? '' : `<p class="settings-note">${c.talkNone}</p>`);
+  // 9.12.2026 (wish of the user): grouped by where the topic comes from; the topic is the heading, the coach's note on it below
+  const topicHtml = x=>{
+    const area = x.key && x.key[0] === 'g' && x.src && x.src.indexOf(' · ') > 0 ? x.src.split(' · ').slice(1).join(' · ') : '';
+    return `<div class="coach-topic${x.done ? ' done' : ''}"><label class="coach-check"><input type="checkbox" data-tdone="${x.id}" ${x.done ? 'checked' : ''} ${ended ? 'disabled' : ''}>`
+      + `<span><span class="ct-txt">${coachEsc(x.text)}</span>${area ? `<small class="ct-src">${coachEsc(area)}</small>` : ''}${x.done ? `<small class="ct-when">${c.talkDoneOn.replace('{date}', coachDate(x.done))}</small>` : ''}</span></label>`
       + (ended ? '' : `<button class="ghost-btn coach-mini coach-icon" data-tedit="${x.id}" aria-label="${c.tEdit}" title="${c.tEdit}">✎</button><button class="ghost-btn coach-mini coach-icon" data-tdel="${x.id}" aria-label="${c.tDel}" title="${c.tDel}">✕</button>`)
-      + `</div>`).join('')}</div>` : `<p class="settings-note">${c.talkNone}</p>`);
+      + (ended ? (x.note ? `<div class="ct-noteview">${coachEsc(x.note).replace(/\n/g, '<br>')}</div>` : '')
+               : `<textarea class="small-input ct-note" data-tnote="${x.id}" rows="1" placeholder="${coachEsc(c.topicNotePh)}">${coachEsc(x.note || '')}</textarea>`)
+      + `</div>`;
+  };
+  if(!ended || T.length) COACH_TGROUPS.forEach(([g, lab])=>{
+    const L = T.filter(x=>coachTopicGroup(x) === g);
+    if(!L.length && !(g === 'o' && !ended)) return;
+    h += `<div class="coach-tgroup"><span>${c[lab]}</span></div>`;
+    if(L.length) h += `<div class="coach-topics">${L.map(topicHtml).join('')}</div>`;
+    if(g === 'o' && !ended) h += `<div class="coach-add"><input class="small-input" id="ct-new" maxlength="200" placeholder="${coachEsc(c.talkOwnPh)}" enterkeyhint="done" autocomplete="off"><button class="primary-btn coach-mini" id="ct-add" aria-label="${c.talkAdd}" title="${c.talkAdd}">+</button></div>`;
+  });
   if(!ended){
-    h += `<div class="coach-add"><input class="small-input" id="ct-new" maxlength="200" placeholder="${coachEsc(c.talkOwnPh)}" enterkeyhint="done" autocomplete="off"><button class="primary-btn coach-mini" id="ct-add" aria-label="${c.talkAdd}" title="${c.talkAdd}">+</button></div>`
-      + `<h3 class="coach-h coach-h2"><span>${c.talkNote}</span><small>${coachDate(Date.now())}</small></h3>`
+    h += `<h3 class="coach-h coach-h2"><span>${c.talkNote}</span><small>${coachDate(Date.now())}</small></h3>`
       + `<textarea class="small-input coach-note" id="ct-note" rows="5" placeholder="${coachEsc(c.talkNotePh)}">${coachEsc((n.note && n.note.text) || '')}</textarea>`
       + `<button class="primary-btn settings-row" id="ct-save">${c.talkSave}</button>`;
   }
   if(S.length) h += `<h3 class="coach-h">${c.talkEarlier}</h3>` + S.map(s=>`<details class="coach-session"><summary>${coachDate(s.at)}${(s.topics || []).length ? ` · ${c.talkTopicsN.replace('{n}', s.topics.length)}` : ''}</summary>`
     + (s.note ? `<p class="coach-snote">${coachEsc(s.note).replace(/\n/g, '<br>')}</p>` : '')
-    + ((s.topics || []).length ? `<ul class="coach-stopics">${s.topics.map(x=>`<li>✓ ${coachEsc(x.text)}${x.src ? ` <small>${coachEsc(x.src)}</small>` : ''}</li>`).join('')}</ul>` : '')
+    + ((s.topics || []).length ? `<ul class="coach-stopics">${s.topics.map(x=>`<li><div class="st-h">✓ ${coachEsc(x.text)}${x.src ? ` <small>${coachEsc(x.src)}</small>` : ''}</div>${x.note ? `<div class="st-n">${coachEsc(x.note).replace(/\n/g, '<br>')}</div>` : ''}</li>`).join('')}</ul>` : '')
     + (ended ? '' : `<button class="ghost-btn coach-mini" data-sdel="${s.id}">${c.talkDelSession}</button>`) + `</details>`).join('');
   if(ended) h += `<button class="ghost-btn settings-row" id="ct-delall">${c.notesDelete}</button>`;
   return h;
@@ -12944,6 +12975,8 @@ function coachTalkBind(body, id, rerender){
     g('#ct-add').onclick = add;
     inp.onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); add(); } };
   }
+  const grow = ta=>{ ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+  body.querySelectorAll('[data-tnote]').forEach(ta=>{ grow(ta); ta.oninput = ()=>{ const x = find(ta.dataset.tnote); if(!x) return; x.note = ta.value; x.mt = Date.now(); grow(ta); clearTimeout(coachNoteT); coachNoteT = setTimeout(saveState, 600); }; });
   const note = g('#ct-note');
   if(note) note.oninput = ()=>{ n.note = { text:note.value, mt:Date.now() }; clearTimeout(coachNoteT); coachNoteT = setTimeout(saveState, 600); };
   const sv = g('#ct-save');
@@ -12953,7 +12986,7 @@ function coachTalkBind(body, id, rerender){
     if(!doneT.length && !text){ uiNotice(c.talkNothing); return; }
     const t0 = Date.now();
     // the session keeps the note and the ticked topics; topics not ticked stay for the next session
-    n.sessions = [{ id:coachNewId('s'), at:t0, note:text, topics:doneT.map(x=>({ text:x.text, src:x.src || '', done:x.done })), mt:t0 }].concat(n.sessions);
+    n.sessions = [{ id:coachNewId('s'), at:t0, note:text, topics:doneT.map(x=>({ text:x.text, src:x.src || '', done:x.done, note:(x.note || '').trim() })), mt:t0 }].concat(n.sessions);
     doneT.forEach(x=>delMark('ct', x.id));
     n.topics = n.topics.filter(x=>!x.done);
     n.note = { text:'', mt:t0 };
