@@ -1359,6 +1359,19 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
 - **2.26.1 (9.12.2026) Name der Klientin anklickbar (Wunsch der Nutzerin):** im Coach-Bereich öffnet ein Tipp auf den Namen (`.coach-namebtn`,
     `data-view`) die Person wie „Ansehen“; bei aufbewahrten Notizen beendeter Verbindungen öffnet der Name die Notizen (`data-notes`). Getestet in
     Chromium und WebKit (`tname.py`, Supabase-Antworten im Browser nachgebaut).
+- **2.27.0 (10.12.2026) Aufgaben vom Coach (Wunsch der Nutzerin, ohne auf die Coaches zu warten):** im Reiter „Gespräch“ neuer Abschnitt
+    „Aufgaben bis zum nächsten Gespräch“ (Art: Gewohnheit täglich/wöchentlich – höchstens 40 Zeichen wie im Habit Tracker – oder Aufgabe, dazu freiwillig
+    ein „Warum“). Sie gehen mit „Gespräch speichern“ hinaus (`coachTasksDeliver`, versiegelt mit `coachSeal` für den Schlüssel der Coachee,
+    RPC `coach_tasks_set` → `coach_shares.tasks`); das Gespräch merkt sich „Mitgegeben“. Die Coachee bekommt automatisch einen eigenen Schlüssel
+    (`coachTasksFetch` → `coach_client_key`, `coach_links.client_pub/client_priv`, privat mit ihrem Datenschlüssel verschlossen) – niemand sieht oder tippt
+    etwas. Bei ihr: Karte „Von deinem Coach“ beim Ankommen bzw. beim Start vor der Karte des Tages (`coachTasksShowNew`), je Aufgabe „In den Habit Tracker“
+    (Gewohnheit, Grenzen 8/3 beachtet) oder „Ins Tagebuch“ (`tbAppendBlock`) / „Ins Notizbuch“ (neue Seite mit der Aufgabe als Überschrift und Datum; ohne
+    Notizbuch wird eins angelegt); Liste „Von deinem Coach“ oben auf der Seite Ziele (`#coach-tasks-wrap`, abhaken, löschen), Hinweis in Einstellungen → Coach.
+    `state.coachTasks` gehört zu ihren eigenen Daten (Sync, Backup, Löschmarke `kt:`) und bleibt nach dem Coaching („Aus deinem Coaching mit … (bis …)“,
+    `coachTasksEndCheck`). Der Coach sieht im Ausschnitt nur Ort und Erledigt (`coachTasksStatus`, bei Gewohnheiten Tage der letzten Woche), nie Geschriebenes.
+    Coach-Seite: `coachNotes[link].tasks` (Löschmarke `ck:`). Datenschutzerklärung de/en ergänzt. Supabase-Migration `coach_tasks` (Spalten + 2 Funktionen).
+    Test `ttasks.py` (Chromium + WebKit, Rechner und Handy: Entwurf, Senden versiegelt, kein doppeltes Senden, Empfang, Karte, Habit Tracker, Notizbuch,
+    Tagebuch, Liste, Erledigt, Sync/Löschung, Ende des Coachings, Stand beim Coach; drei Designs angesehen).
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
