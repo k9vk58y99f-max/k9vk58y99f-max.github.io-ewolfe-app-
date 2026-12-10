@@ -2922,7 +2922,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.27.0';
+const APP_VERSION = '2.27.1';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -12424,7 +12424,7 @@ de:{ head:'Coach', needLogin:'Melde dich an, um dich mit einem Coach zu verbinde
   talkNone:'Noch keine Themen. Merke dir in den anderen Reitern Themen mit „＋ Als Thema merken“ oder schreib unten ein eigenes.', talkDoneOn:'✓ angesprochen am {date}',
   tgW:'Zum Lebensrad', tgP:'Zur Persönlichkeit', tgG:'Zu den Zielen', tgH:'Zum Habit Tracker', tgO:'Eigene Themen', topicNotePh:'Notiz zu diesem Thema …', talkOwnPh:'Eigenes Thema …', talkAdd:'Thema hinzufügen', talkOwn:'eigenes Thema', talkNote:'Notiz zum Gespräch', talkNotePh:'Was wurde besprochen? Was ist vereinbart?',
   ktHead:'Aufgaben bis zum nächsten Gespräch', ktHint:'Sie gehen mit „Gespräch speichern“ an {name}. Hier siehst du danach, ob {name} sie übernommen hat – was {name} dazu schreibt, siehst du nie.',
-  ktNoKey:'{name} braucht dafür die neue App-Version. Die Aufgaben kommen an, sobald {name} die App einmal geöffnet hat.',
+  ktNoKey:'{name} braucht dafür die neue App-Version. Die Aufgaben kommen von selbst an, sobald {name} die App einmal geöffnet hat.',
   kt_d:'Gewohnheit, täglich', kt_w:'Gewohnheit, wöchentlich', kt_t:'Aufgabe', ktTextPh:'Was soll {name} tun? (z. B. „Jeden Abend 3 Dinge aufschreiben“)', ktWhyPh:'Warum? (freiwillig, ein Satz)',
   ktAdd:'Aufgabe hinzufügen', ktDraft:'noch nicht gesendet', ktSent:'gesendet {date}', ktOpenSt:'noch nicht übernommen', ktInHabit:'im Habit Tracker', ktInDiary:'im Tagebuch', ktInNotes:'im Notizbuch',
   ktDays:'{n} von 7 Tagen', ktWeekYes:'diese Woche erledigt', ktWeekNo:'diese Woche noch offen', ktDoneSt:'✓ erledigt {date}', ktSentToast:'Gespräch gespeichert, Aufgaben gesendet', ktSessionHead:'Mitgegeben:',
@@ -12485,7 +12485,7 @@ en:{ head:'Coach', needLogin:'Sign in to connect with a coach.', loading:'Loadin
   talkNone:'No topics yet. Keep topics in the other tabs with “＋ Keep as topic”, or write your own below.', talkDoneOn:'✓ discussed on {date}',
   tgW:'Life wheel', tgP:'Personality', tgG:'Goals', tgH:'Habit tracker', tgO:'Your own topics', topicNotePh:'Note on this topic …', talkOwnPh:'Your own topic …', talkAdd:'Add topic', talkOwn:'own topic', talkNote:'Session note', talkNotePh:'What was discussed? What was agreed?',
   ktHead:'Tasks until the next session', ktHint:'They go to {name} with “Save session”. Afterwards you see here whether {name} took them on – never what {name} writes about them.',
-  ktNoKey:'{name} needs the new app version for this. The tasks arrive as soon as {name} has opened the app once.',
+  ktNoKey:'{name} needs the new app version for this. The tasks arrive by themselves as soon as {name} has opened the app once.',
   kt_d:'Habit, daily', kt_w:'Habit, weekly', kt_t:'Task', ktTextPh:'What should {name} do? (e.g. “Write down 3 things every evening”)', ktWhyPh:'Why? (optional, one sentence)',
   ktAdd:'Add task', ktDraft:'not sent yet', ktSent:'sent {date}', ktOpenSt:'not taken on yet', ktInHabit:'in the habit tracker', ktInDiary:'in the diary', ktInNotes:'in the notebook',
   ktDays:'{n} of 7 days', ktWeekYes:'done this week', ktWeekNo:'still open this week', ktDoneSt:'✓ done {date}', ktSentToast:'Session saved, tasks sent', ktSessionHead:'Given:',
@@ -12550,8 +12550,8 @@ function coachReset(){ coachMe = null; coachIsAdmin = false; coachLink = null; c
 // after every good sync (and so once after the start): load the coach state now and then, then renew the shared excerpt when it changed
 function coachAfterSync(){
   const uid = sbUid(); if(!uid) return;
-  if(coachLoadedFor !== uid || Date.now() - coachLoadedAt > 10 * 60e3) coachLoad().then(ok=>{ if(ok && coachLink){ coachPushSoon(800); coachTasksFetch(); } });
-  else if(coachLink){ coachPushSoon(1500); coachTasksFetch(); }
+  if(coachLoadedFor !== uid || Date.now() - coachLoadedAt > 10 * 60e3) coachLoad().then(ok=>{ if(ok && coachLink){ coachPushSoon(800); coachTasksFetch(); } if(ok) coachTasksDeliverAll(); });
+  else{ if(coachLink){ coachPushSoon(1500); coachTasksFetch(); } coachTasksDeliverAll(); }
 }
 
 /* ---- crypto: ECDH P-256, a new key for every seal, AES-256-GCM, gzip like the account data ---- */
@@ -12678,6 +12678,7 @@ async function coachConnectOpen(prev){
     const res = await coachRpc('coach_connect', { p_code:val.code });
     const L = res && res[0]; if(!L) throw new Error('no_code');
     await coachRpc('coach_share_set', { p_link:L.link_id, p_wheels:val.wheels, p_goals:val.goals, p_habits:val.habits, p_persona:val.persona });
+    try{ const kp = await coachKeyPair(); await coachRpc('coach_client_key', { p_link:L.link_id, p_pub:kp.pub, p_priv:kp.priv }); }catch(e){} // 2.27.1: the key for tasks exists from the start
     state.settings.coachName = val.name; saveState();
     try{ localStorage.removeItem(COACH_HASH_KEY); }catch(e){}
     await coachLoad(); await coachPush(true);
@@ -13092,8 +13093,8 @@ function coachTasksCoachBind(body, id, rerender){
   g('#kt-text').onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); go(); } };
 }
 const COACH_TDEL_KEY = 'ewolfe_coach_tasks_sent';
-async function coachTasksDeliver(id){
-  const cl = coachClients.find(k=>String(k.link.id) === String(id)), n = coachNotesOf(state)[id];
+async function coachTasksDeliver(id, link){
+  const cl = link ? { link } : coachClients.find(k=>String(k.link.id) === String(id)), n = coachNotesOf(state)[id];
   if(!cl || !cl.link.active || !cl.link.client_pub || !n || !coachMe) return false;
   const tasks = (n.tasks || []).filter(x=>x.sent).map(x=>({ id:x.id, kind:x.kind, text:x.text, why:x.why || '', at:x.sent }));
   if(!tasks.length) return false;
@@ -13105,6 +13106,22 @@ async function coachTasksDeliver(id){
     sent[id] = h; try{ localStorage.setItem(COACH_TDEL_KEY, JSON.stringify(sent)); }catch(e){}
     return true;
   }catch(e){ return false; }
+}
+// 2.27.1: the coach's app hands over waiting tasks by itself (after every sync), e.g. once the client has her key – nobody has to send again
+let coachTasksDelAt = 0;
+async function coachTasksDeliverAll(force){
+  const uid = sbUid();
+  if(!coachMe || !uid || !e2eReady() || (!force && Date.now() - coachTasksDelAt < 60e3)) return;
+  const N = coachNotesOf(state);
+  if(!Object.keys(N).some(id=>(N[id].tasks || []).some(x=>x.sent))) return;
+  coachTasksDelAt = Date.now();
+  try{
+    const links = await sbRequest('/rest/v1/coach_links?select=id,active,client_pub&coach_id=eq.' + uid + '&active=is.true');
+    for(const l of links || []){
+      const cl = coachClients.find(k=>String(k.link.id) === String(l.id)); if(cl) cl.link.client_pub = l.client_pub;
+      if(l.client_pub) await coachTasksDeliver(l.id, l);
+    }
+  }catch(e){}
 }
 function coachToast(msg){
   let el = document.getElementById('coach-toast');
@@ -13264,7 +13281,7 @@ function coachTalkBind(body, id, rerender){
     n.profile = Object.assign({}, n.profile || {}, { count:((n.profile && +n.profile.count) || 0) + 1, mt:t0 });
     n.next = { time:(n.next && n.next.time) || '', dur:(n.next && n.next.dur) || 0, mt:t0 };
     saveState(); rerender(); coachToast(newK.length ? c.ktSentToast : c.talkSaved);
-    if(newK.length) coachTasksDeliver(id);
+    if(newK.length) coachTasksDeliver(id).then(ok=>{ if(!ok) coachTasksDeliverAll(true); });
   };
   coachTasksCoachBind(body, id, rerender);
   const da = g('#ct-delall'); if(da) da.onclick = ()=>coachNotesDeleteAsk(id);

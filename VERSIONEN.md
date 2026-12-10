@@ -1372,6 +1372,7 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     Coach-Seite: `coachNotes[link].tasks` (Löschmarke `ck:`). Datenschutzerklärung de/en ergänzt. Supabase-Migration `coach_tasks` (Spalten + 2 Funktionen).
     Test `ttasks.py` (Chromium + WebKit, Rechner und Handy: Entwurf, Senden versiegelt, kein doppeltes Senden, Empfang, Karte, Habit Tracker, Notizbuch,
     Tagebuch, Liste, Erledigt, Sync/Löschung, Ende des Coachings, Stand beim Coach; drei Designs angesehen).
+- **2.27.1 (10.12.2026) – Aufgaben kommen von selbst an:** Die Coachee bekommt ihren Schlüssel schon beim Verbinden mit dem Coach (`coachConnectOpen` → `coach_client_key`), ältere Verbindungen weiter beim ersten Öffnen (`coachTasksFetch`). Die App des Coaches schickt mitgegebene Aufgaben nach jedem Sync von selbst nach, sobald der Schlüssel da ist (`coachTasksDeliverAll`, höchstens einmal pro Minute, gleicher Stand wird nicht doppelt geschickt); „Gespräch speichern“ fragt ohne Schlüssel gleich beim Server nach. Niemand muss etwas noch einmal schicken. Test `tauto.py` (Chromium + WebKit).
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
