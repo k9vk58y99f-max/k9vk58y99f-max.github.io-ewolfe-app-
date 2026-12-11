@@ -2195,6 +2195,8 @@ html.theme-retreat .lib-news{ background:#fffdf8; }
 .kt-ctask .kt-cmain small{ display:block; margin:0; }
 .kt-cwhy{ font-style:italic; opacity:0.85; }
 .kt-draft{ color:var(--gold-text, var(--gold)); }
+.kt-pending{ text-decoration:underline; text-underline-offset:2px; }
+.kt-sendbtn{ margin-top:10px; }
 .kt-nokey{ opacity:0.85; font-style:italic; }
 .coach-session .st-k{ margin:6px 0 2px; font-weight:600; }
 .coach-namebtn{ background:none; border:none; padding:4px 0; margin:0; font:inherit; color:inherit; text-align:left; cursor:pointer; -webkit-appearance:none; appearance:none; }
@@ -2922,7 +2924,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.27.1';
+const APP_VERSION = '2.28.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -2986,7 +2988,7 @@ function ensureBuiltInMeditations(st){
   return st;
 }
 function isBuiltInMeditation(id){ return DEFAULT_MEDITATIONEN.some(m=>m.builtIn && m.id === id); }
-const APP_BUILD = '2026-12-10';
+const APP_BUILD = '2026-12-11';
 /* ================= i18n ================= */
 const I18N = {
   de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse. Tippe im Lebensrad auf einen Bereich, um eines anzulegen.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um den Bereich zu öffnen.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
@@ -12423,7 +12425,8 @@ de:{ head:'Coach', needLogin:'Melde dich an, um dich mit einem Coach zu verbinde
   tab_talk:'Gespräch', talkPrivate:'Nur für dich sichtbar. {name} sieht deine Notizen nicht.', talkTopics:'Themen fürs nächste Gespräch', talkCount:'{n} von {m} angesprochen',
   talkNone:'Noch keine Themen. Merke dir in den anderen Reitern Themen mit „＋ Als Thema merken“ oder schreib unten ein eigenes.', talkDoneOn:'✓ angesprochen am {date}',
   tgW:'Zum Lebensrad', tgP:'Zur Persönlichkeit', tgG:'Zu den Zielen', tgH:'Zum Habit Tracker', tgO:'Eigene Themen', topicNotePh:'Notiz zu diesem Thema …', talkOwnPh:'Eigenes Thema …', talkAdd:'Thema hinzufügen', talkOwn:'eigenes Thema', talkNote:'Notiz zum Gespräch', talkNotePh:'Was wurde besprochen? Was ist vereinbart?',
-  ktHead:'Aufgaben bis zum nächsten Gespräch', ktHint:'Sie gehen mit „Gespräch speichern“ an {name}. Hier siehst du danach, ob {name} sie übernommen hat – was {name} dazu schreibt, siehst du nie.',
+  ktHead:'Aufgaben bis zum nächsten Gespräch', ktHint:'Du kannst sie in Ruhe sammeln und ändern; „Gespräch speichern“ schickt noch nichts. Erst mit „Aufgaben senden“ gehen sie an {name}. Danach siehst du hier, ob {name} sie übernommen hat – was {name} dazu schreibt, siehst du nie.',
+  ktSendBtn:'Aufgaben an {name} senden ({n})', ktSendAsk:'{n} Aufgabe(n) jetzt an {name} senden? Danach lassen sie sich nicht mehr ändern.', ktSendOk:'Senden', ktSentOnly:'Aufgaben gesendet', ktSavedKeep:'Gespräch gespeichert. Die Aufgaben sendest du, wenn du so weit bist.', ktPending:'{n} Aufgabe(n) noch nicht gesendet', ktEditTitle:'Aufgabe ändern',
   ktNoKey:'{name} braucht dafür die neue App-Version. Die Aufgaben kommen von selbst an, sobald {name} die App einmal geöffnet hat.',
   kt_d:'Gewohnheit, täglich', kt_w:'Gewohnheit, wöchentlich', kt_t:'Aufgabe', ktTextPh:'Was soll {name} tun? (z. B. „Jeden Abend 3 Dinge aufschreiben“)', ktWhyPh:'Warum? (freiwillig, ein Satz)',
   ktAdd:'Aufgabe hinzufügen', ktDraft:'noch nicht gesendet', ktSent:'gesendet {date}', ktOpenSt:'noch nicht übernommen', ktInHabit:'im Habit Tracker', ktInDiary:'im Tagebuch', ktInNotes:'im Notizbuch',
@@ -12484,7 +12487,8 @@ en:{ head:'Coach', needLogin:'Sign in to connect with a coach.', loading:'Loadin
   tab_talk:'Session', talkPrivate:'Only visible to you. {name} does not see your notes.', talkTopics:'Topics for the next session', talkCount:'{n} of {m} discussed',
   talkNone:'No topics yet. Keep topics in the other tabs with “＋ Keep as topic”, or write your own below.', talkDoneOn:'✓ discussed on {date}',
   tgW:'Life wheel', tgP:'Personality', tgG:'Goals', tgH:'Habit tracker', tgO:'Your own topics', topicNotePh:'Note on this topic …', talkOwnPh:'Your own topic …', talkAdd:'Add topic', talkOwn:'own topic', talkNote:'Session note', talkNotePh:'What was discussed? What was agreed?',
-  ktHead:'Tasks until the next session', ktHint:'They go to {name} with “Save session”. Afterwards you see here whether {name} took them on – never what {name} writes about them.',
+  ktHead:'Tasks until the next session', ktHint:'Collect and change them at your own pace; “Save session” sends nothing yet. Only “Send tasks” sends them to {name}. Afterwards you see here whether {name} took them on – never what {name} writes about them.',
+  ktSendBtn:'Send tasks to {name} ({n})', ktSendAsk:'Send {n} task(s) to {name} now? After that they can no longer be changed.', ktSendOk:'Send', ktSentOnly:'Tasks sent', ktSavedKeep:'Session saved. Send the tasks when you are ready.', ktPending:'{n} task(s) not sent yet', ktEditTitle:'Change task',
   ktNoKey:'{name} needs the new app version for this. The tasks arrive by themselves as soon as {name} has opened the app once.',
   kt_d:'Habit, daily', kt_w:'Habit, weekly', kt_t:'Task', ktTextPh:'What should {name} do? (e.g. “Write down 3 things every evening”)', ktWhyPh:'Why? (optional, one sentence)',
   ktAdd:'Add task', ktDraft:'not sent yet', ktSent:'sent {date}', ktOpenSt:'not taken on yet', ktInHabit:'in the habit tracker', ktInDiary:'in the diary', ktInNotes:'in the notebook',
@@ -12756,7 +12760,7 @@ async function coachAreaRender(){
     + `<button class="primary-btn settings-row" id="coach-invite" ${full || coachLicState(coachMe).s === 'over' ? 'disabled' : ''}>${full ? c.noSlots : c.invite}</button>`;
   if((invites || []).length) h += `<h3 class="coach-h">${c.invitesHead}</h3><p class="settings-note">${c.inviteHint}</p>`
     + invites.map(v=>`<div class="coach-row"><span class="coach-code">${coachEsc(v.code)}</span><button class="ghost-btn coach-mini" data-copy="${coachEsc(v.code)}">${c.copy}</button><button class="ghost-btn coach-mini" data-delinv="${coachEsc(v.code)}">${c.del}</button></div>`).join('');
-  h += `<h3 class="coach-h">${c.clientsHead}</h3>` + (active.length ? active.map((x, i)=>`<div class="coach-row coach-client"><button type="button" class="coach-cname coach-namebtn" data-view="${x.link.id}"><b>${nm(x, i)}</b><small>${x.at ? c.updated.replace('{date}', coachDate(x.at)) : c.notYet}</small></button>
+  h += `<h3 class="coach-h">${c.clientsHead}</h3>` + (active.length ? active.map((x, i)=>`<div class="coach-row coach-client"><button type="button" class="coach-cname coach-namebtn" data-view="${x.link.id}"><b>${nm(x, i)}</b><small>${x.at ? c.updated.replace('{date}', coachDate(x.at)) : c.notYet}</small>${(()=>{ const d = ((coachNotesOf(state)[x.link.id] || {}).tasks || []).filter(k=>!k.sent).length; return d ? `<small class="kt-draft kt-pending" data-talk="${x.link.id}">${c.ktPending.replace('{n}', d)}</small>` : ''; })()}</button>
       <button class="ghost-btn coach-mini" data-view="${x.link.id}">${c.view}</button><button class="ghost-btn coach-mini" data-end="${x.link.id}" data-name="${nm(x, i)}">${c.end}</button></div>`).join('') : `<p class="settings-note">${c.noClients}</p>`);
   if(ended.length) h += `<h3 class="coach-h">${c.endedHead}</h3>` + ended.map(x=>`<p class="settings-note">${c.client} · ${c.endedOn.replace('{date}', coachDate(x.link.ended_at))}</p>`).join('');
   // 17.11.2026: notes of connections that are no longer active – kept ones can be read and deleted, undecided ones are asked about (variant C)
@@ -12775,7 +12779,7 @@ async function coachAreaRender(){
   document.getElementById('coach-invite').onclick = async ()=>{ try{ await coachRpc('coach_invite_create'); coachAreaRender(); }catch(e){ uiNotice(coachErr(e)); } };
   q('[data-copy]').forEach(b=>{ b.onclick = ()=>{ try{ navigator.clipboard.writeText(b.dataset.copy).then(()=>{ b.textContent = c.copied; }).catch(()=>{}); }catch(e){} }; });
   q('[data-delinv]').forEach(b=>{ b.onclick = async ()=>{ try{ await coachRpc('coach_invite_delete', { p_code:b.dataset.delinv }); coachAreaRender(); }catch(e){ uiNotice(coachErr(e)); } }; });
-  q('[data-view]').forEach(b=>{ b.onclick = ()=>{ coachView = { id:+b.dataset.view, tab:'wheels', sel:null, week:dayKey(weekStart(new Date())) }; coachClientRender(); }; });
+  q('[data-view]').forEach(b=>{ b.onclick = e=>{ const t = e.target.closest && e.target.closest('[data-talk]'); coachView = { id:+b.dataset.view, tab:t ? 'talk' : 'wheels', sel:null, week:dayKey(weekStart(new Date())) }; coachClientRender(); }; });
   q('[data-end]').forEach(b=>{ b.onclick = async ()=>{
     if(!(await uiDialog(c.endAskCoach.replace('{name}', b.dataset.name), { confirm:true, okText:c.end }))) return;
     try{ await coachRpc('coach_link_end', { p_link:+b.dataset.end }); coachAreaRender(); }catch(e){ uiNotice(coachErr(e)); }
@@ -12917,7 +12921,7 @@ function coachTopicAdd(id, key, text, src){
 }
 /* ---- 2.27.0 (10.12.2026, wish of the user): tasks from the coach. The coach writes them in the tab "Gespräch"; with "Gespräch speichern"
    they go to the coachee, sealed for her own key (coach_links.client_pub, made like the coach's key; the private one locked with her data key).
-   Coach:   coachNotes[link].tasks = [{ id, kind:'d'|'w'|'t', text, why, at, sent (time or 0), mt }]   (deleted: 'ck:' + id)
+   Coach:   coachNotes[link].tasks = [{ id, kind:'d'|'w'|'t', text, why, at, sent (time or 0), sess (session id, 2.28.0), mt }]   (deleted: 'ck:' + id)
    Coachee: state.coachTasks = [{ id, link, coach, kind, text, why, at, place:''|'habit'|'diary'|'notes', ref, done, seen, ended, mt }]   (deleted: 'kt:' + id)
    The coachee's tasks are her own data (synced, encrypted): they stay with her after the coaching ends, only she deletes them.
    The coach sees only where a task went and whether it is done (coachTasksStatus, in the shared excerpt) – never what she writes. ---- */
@@ -13071,16 +13075,20 @@ function coachTasksCoachHtml(id, name, ended){
   if(!ended) h += `<p class="settings-note">${coachEsc(nm(c.ktHint))}</p>` + (cl && cl.link.active && !cl.link.client_pub ? `<p class="settings-note kt-nokey">${coachEsc(nm(c.ktNoKey))}</p>` : '');
   h += K.map(x=>`<div class="coach-topic kt-ctask"><span class="kt-cmain"><span class="ct-txt">${coachEsc(x.text)}</span><small class="ct-src">${coachEsc(c['kt_' + x.kind] || '')}</small>`
     + (x.why ? `<small class="kt-cwhy">${coachEsc(x.why)}</small>` : '') + `<small class="ct-when">${status(x)}</small></span>`
-    + (!ended && !x.sent ? `<button class="ghost-btn coach-mini coach-icon" data-kdel="${x.id}" aria-label="${c.tDel}" title="${c.tDel}">✕</button>` : '') + `</div>`).join('');
+    + (!ended && !x.sent ? `<button class="ghost-btn coach-mini coach-icon" data-kedit="${x.id}" aria-label="${c.tEdit}" title="${c.tEdit}">✎</button><button class="ghost-btn coach-mini coach-icon" data-kdel="${x.id}" aria-label="${c.tDel}" title="${c.tDel}">✕</button>` : '') + `</div>`).join('');
+  const drafts = K.filter(x=>!x.sent).length; // 2.28.0: sending is its own step, e.g. at the end of the day
   if(!ended) h += `<div class="kt-add"><select class="small-input" id="kt-kind">${['d', 'w', 't'].map(k=>`<option value="${k}">${c['kt_' + k]}</option>`).join('')}</select>`
     + `<input class="small-input" id="kt-text" maxlength="40" placeholder="${coachEsc(nm(c.ktTextPh))}" autocomplete="off">`
     + `<input class="small-input" id="kt-why" maxlength="300" placeholder="${coachEsc(c.ktWhyPh)}" autocomplete="off">`
     + `<button class="ghost-btn" id="kt-addbtn">＋ ${c.ktAdd}</button></div>`;
+  if(!ended && drafts) h += `<button class="primary-btn settings-row kt-sendbtn" id="kt-send">${coachEsc(nm(c.ktSendBtn).replace('{n}', drafts))}</button>`;
   return h;
 }
 function coachTasksCoachBind(body, id, rerender){
   const n = coachNotesFor(id), g = s=>body.querySelector(s);
   body.querySelectorAll('[data-kdel]').forEach(b=>{ b.onclick = ()=>{ n.tasks = n.tasks.filter(x=>x.id !== b.dataset.kdel); delMark('ck', b.dataset.kdel); saveState(); rerender(); }; });
+  body.querySelectorAll('[data-kedit]').forEach(b=>{ b.onclick = ()=>coachTaskEdit(id, b.dataset.kedit, rerender); });
+  const snd = g('#kt-send'); if(snd) snd.onclick = ()=>coachTasksSend(id, rerender);
   const add = g('#kt-addbtn'); if(!add) return;
   const go = ()=>{
     const text = g('#kt-text').value.trim(); if(!text){ g('#kt-text').focus(); return; }
@@ -13091,6 +13099,29 @@ function coachTasksCoachBind(body, id, rerender){
   add.onclick = go;
   g('#kt-kind').onchange = ()=>{ g('#kt-text').maxLength = g('#kt-kind').value === 't' ? 200 : 40; }; // a habit has to fit on its line in the habit tracker
   g('#kt-text').onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); go(); } };
+}
+// 2.28.0 (wish of the user): drafts can be changed until they are sent – sending is its own step
+async function coachTaskEdit(id, kid, rerender){
+  const c = ct(), n = coachNotesFor(id), x = n.tasks.find(k=>k.id === kid); if(!x || x.sent) return;
+  const html = `<div class="coach-form"><select class="small-input" id="kte-kind">${['d', 'w', 't'].map(k=>`<option value="${k}" ${k === x.kind ? 'selected' : ''}>${c['kt_' + k]}</option>`).join('')}</select>`
+    + `<input class="small-input" id="kte-text" maxlength="${x.kind === 't' ? 200 : 40}" value="${coachEsc(x.text)}" autocomplete="off">`
+    + `<input class="small-input" id="kte-why" maxlength="300" placeholder="${coachEsc(c.ktWhyPh)}" value="${coachEsc(x.why || '')}" autocomplete="off"></div>`;
+  const p = uiDialog(c.ktEditTitle, { html, confirm:true, okText:c.tSave });
+  setTimeout(()=>{ const k = document.getElementById('kte-kind'), t = document.getElementById('kte-text'); if(k && t) k.onchange = ()=>{ t.maxLength = k.value === 't' ? 200 : 40; if(k.value !== 't') t.value = t.value.slice(0, 40); }; }, 0);
+  if((await p) !== true) return;
+  const kind = document.getElementById('kte-kind').value, text = document.getElementById('kte-text').value.trim(), why = document.getElementById('kte-why').value.trim();
+  if(!text) return;
+  Object.assign(x, { kind, text:kind === 't' ? text.slice(0, 200) : text.slice(0, 40), why, mt:Date.now() });
+  saveState(); rerender();
+}
+async function coachTasksSend(id, rerender){
+  const c = ct(), n = coachNotesFor(id), D = n.tasks.filter(x=>!x.sent); if(!D.length) return;
+  const cl = coachClients.find(k=>String(k.link.id) === String(id)), name = (cl && cl.data && cl.data.name) || (n.who && n.who.name) || c.client;
+  if((await uiDialog(c.ktSendAsk.replace('{n}', D.length).replace(/\{name\}/g, name), { confirm:true, okText:c.ktSendOk })) !== true) return;
+  const t0 = Date.now();
+  D.forEach(x=>{ x.sent = t0; x.mt = t0; });
+  saveState(); rerender(); coachToast(c.ktSentOnly);
+  coachTasksDeliver(id).then(ok=>{ if(!ok) coachTasksDeliverAll(true); });
 }
 const COACH_TDEL_KEY = 'ewolfe_coach_tasks_sent';
 async function coachTasksDeliver(id, link){
@@ -13188,7 +13219,7 @@ function coachTalkHtml(id, name, ended){
   }
   if(S.length) h += `<h3 class="coach-h">${c.talkEarlier}</h3>` + S.map(s=>`<details class="coach-session"><summary>${coachDate(s.at)}${(s.topics || []).length ? ` · ${c.talkTopicsN.replace('{n}', s.topics.length)}` : ''}</summary>`
     + (s.note ? `<p class="coach-snote">${coachEsc(s.note).replace(/\n/g, '<br>')}</p>` : '')
-    + ((s.tasks || []).length ? `<div class="st-k">${c.ktSessionHead}</div><ul class="coach-stopics">${s.tasks.map(x=>`<li><div class="st-h">→ ${coachEsc(x.text)} <small>${coachEsc(c['kt_' + x.kind] || '')}</small></div></li>`).join('')}</ul>` : '')
+    + (()=>{ const L = (s.tasks || []).concat((n.tasks || []).filter(x=>x.sess === s.id)); return L.length ? `<div class="st-k">${c.ktSessionHead}</div><ul class="coach-stopics">${L.map(x=>`<li><div class="st-h">→ ${coachEsc(x.text)} <small>${coachEsc(c['kt_' + x.kind] || '')}${x.id && !x.sent ? ' · ' + c.ktDraft : ''}</small></div></li>`).join('')}</ul>` : ''; })()
     + ((s.topics || []).length ? `<ul class="coach-stopics">${s.topics.map(x=>`<li><div class="st-h">✓ ${coachEsc(x.text)}${x.src ? ` <small>${coachEsc(x.src)}</small>` : ''}</div>${x.note ? `<div class="st-n">${coachEsc(x.note).replace(/\n/g, '<br>')}</div>` : ''}</li>`).join('')}</ul>` : '')
     + (ended ? '' : `<button class="ghost-btn coach-mini" data-sdel="${s.id}">${c.talkDelSession}</button>`) + `</details>`).join('');
   if(ended) h += `<button class="ghost-btn settings-row" id="ct-delall">${c.notesDelete}</button>`;
@@ -13268,20 +13299,20 @@ function coachTalkBind(body, id, rerender){
   const sv = g('#ct-save');
   if(sv) sv.onclick = ()=>{
     clearTimeout(coachNoteT);
-    const doneT = n.topics.filter(x=>x.done), text = ((n.note && n.note.text) || '').trim(), newK = n.tasks.filter(x=>!x.sent);
+    const doneT = n.topics.filter(x=>x.done), text = ((n.note && n.note.text) || '').trim(), newK = n.tasks.filter(x=>!x.sent && !x.sess);
     if(!doneT.length && !text && !newK.length){ uiNotice(c.talkNothing); return; }
     const t0 = Date.now();
-    newK.forEach(x=>{ x.sent = t0; x.mt = t0; }); // 2.27.0: the new tasks go to the coachee now
+    const sid = coachNewId('s');
+    newK.forEach(x=>{ if(!x.sess){ x.sess = sid; x.mt = t0; } }); // 2.28.0: nothing is sent here – the tasks only remember their session
     // the session keeps the note and the ticked topics; topics not ticked stay for the next session
-    n.sessions = [{ id:coachNewId('s'), at:t0, note:text, topics:doneT.map(x=>({ text:x.text, src:x.src || '', done:x.done, note:(x.note || '').trim() })), tasks:newK.map(x=>({ kind:x.kind, text:x.text })), mt:t0 }].concat(n.sessions);
+    n.sessions = [{ id:sid, at:t0, note:text, topics:doneT.map(x=>({ text:x.text, src:x.src || '', done:x.done, note:(x.note || '').trim() })), mt:t0 }].concat(n.sessions);
     doneT.forEach(x=>delMark('ct', x.id));
     n.topics = n.topics.filter(x=>!x.done);
     n.note = { text:'', mt:t0 };
     // 18.11.2026: one session more; the appointment is past – the next one gets a new date and title (time and duration stay)
     n.profile = Object.assign({}, n.profile || {}, { count:((n.profile && +n.profile.count) || 0) + 1, mt:t0 });
     n.next = { time:(n.next && n.next.time) || '', dur:(n.next && n.next.dur) || 0, mt:t0 };
-    saveState(); rerender(); coachToast(newK.length ? c.ktSentToast : c.talkSaved);
-    if(newK.length) coachTasksDeliver(id).then(ok=>{ if(!ok) coachTasksDeliverAll(true); });
+    saveState(); rerender(); coachToast(newK.length ? c.ktSavedKeep : c.talkSaved);
   };
   coachTasksCoachBind(body, id, rerender);
   const da = g('#ct-delall'); if(da) da.onclick = ()=>coachNotesDeleteAsk(id);
