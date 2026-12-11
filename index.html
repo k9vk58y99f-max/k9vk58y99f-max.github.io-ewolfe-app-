@@ -2253,6 +2253,7 @@ html.theme-retreat .coach-badge{ color:#fff; }
 #coach-body textarea.coach-note{ min-height:110px; resize:vertical; font:inherit; font-size:var(--fs-text); line-height:1.45; }
 .coach-session{ border-bottom:1px solid rgba(128,128,128,0.22); padding:6px 0; }
 .coach-session summary{ cursor:pointer; font-size:var(--fs-text); padding:4px 0; }
+.coach-sbtns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
 .coach-snote{ margin:6px 0; font-size:var(--fs-text); line-height:1.45; overflow-wrap:anywhere; }
 .coach-stopics{ margin:4px 0 8px; padding-left:18px; font-size:14px; line-height:1.45; }
 .coach-stopics small{ opacity:0.7; }
@@ -2924,7 +2925,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.28.0';
+const APP_VERSION = '2.28.1';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -12437,7 +12438,7 @@ de:{ head:'Coach', needLogin:'Melde dich an, um dich mit einem Coach zu verbinde
   ktPlacedHabit:'Steht jetzt in deinem Habit Tracker.', ktPlacedDiary:'Steht jetzt in deinem Tagebuch.', ktPlacedNotes:'Steht jetzt in deinem Notizbuch.',
   ktDiaryHead:'Aufgabe von {coach}: {t}', ktNotesBook:'Notizbuch', ktWhere:'Die Aufgaben von deinem Coach findest du auf der Seite Ziele – sie bleiben dir auch nach dem Coaching.', ktOpen:'Zu meinen Aufgaben',
   talkSave:'Gespräch speichern', talkSaved:'Gespräch gespeichert', talkNothing:'Hake ein Thema ab oder schreib eine Notiz – dann lässt sich das Gespräch speichern.',
-  talkEarlier:'Frühere Gespräche', talkTopicsN:'{n} angesprochen', talkDelSession:'Gespräch löschen', talkDelAsk:'Dieses Gespräch löschen? Das lässt sich nicht rückgängig machen.',
+  talkEarlier:'Frühere Gespräche', talkTopicsN:'{n} angesprochen', talkDelSession:'Gespräch löschen', talkAddLater:'Notiz ergänzen', talkAddTitle:'Notiz zum Gespräch vom {date}', talkAddedOn:'ergänzt am {date}', talkDelAsk:'Dieses Gespräch löschen? Das lässt sich nicht rückgängig machen.',
   talkEdit:'Thema bearbeiten', tEdit:'Bearbeiten', tDel:'Löschen', tSave:'Speichern', markTopic:'＋ Als Thema merken', marked:'✓ Gemerkt', markedToast:'Thema gemerkt',
   markHead:'Als Thema merken', srcWheels:'aus Lebensräder', srcGoals:'aus Ziele · {area}', srcHabits:'aus Gewohnheiten', srcPersona:'aus Persönlichkeit',
   mWheel:'{area}: Ist {ist} %, Wunsch {wish} % – woran liegt der Abstand?', mWheel1:'{area}: {ist} % – darüber sprechen', mGoal:'Ziel „{t}“: Wie läuft es?',
@@ -12499,7 +12500,7 @@ en:{ head:'Coach', needLogin:'Sign in to connect with a coach.', loading:'Loadin
   ktPlacedHabit:'It is in your habit tracker now.', ktPlacedDiary:'It is in your diary now.', ktPlacedNotes:'It is in your notebook now.',
   ktDiaryHead:'Task from {coach}: {t}', ktNotesBook:'Notebook', ktWhere:'You find the tasks from your coach on the Goals page – they stay with you after the coaching, too.', ktOpen:'To my tasks',
   talkSave:'Save session', talkSaved:'Session saved', talkNothing:'Tick a topic or write a note – then the session can be saved.',
-  talkEarlier:'Earlier sessions', talkTopicsN:'{n} discussed', talkDelSession:'Delete session', talkDelAsk:'Delete this session? This cannot be undone.',
+  talkEarlier:'Earlier sessions', talkTopicsN:'{n} discussed', talkDelSession:'Delete session', talkAddLater:'Add to the note', talkAddTitle:'Note on the session of {date}', talkAddedOn:'added to on {date}', talkDelAsk:'Delete this session? This cannot be undone.',
   talkEdit:'Edit topic', tEdit:'Edit', tDel:'Delete', tSave:'Save', markTopic:'＋ Keep as topic', marked:'✓ Kept', markedToast:'Topic kept',
   markHead:'Keep as topic', srcWheels:'from Life wheels', srcGoals:'from Goals · {area}', srcHabits:'from Habits', srcPersona:'from Personality',
   mWheel:'{area}: now {ist} %, wish {wish} % – what is behind the gap?', mWheel1:'{area}: {ist} % – talk about it', mGoal:'Goal “{t}”: how is it going?',
@@ -13187,6 +13188,7 @@ function coachPersonaMarksHtml(data){
 // 9.12.2026: the groups of kept topics, in this order – from the key of the topic (w: wheel, p: personality, g: goal, h: habit, empty: the coach's own)
 const COACH_TGROUPS = [['w', 'tgW'], ['p', 'tgP'], ['g', 'tgG'], ['h', 'tgH'], ['o', 'tgO']];
 function coachTopicGroup(x){ const k = (x && x.key || '').charAt(0); return x && x.key && 'wpgh'.indexOf(k) >= 0 && x.key.charAt(1) === ':' ? k : 'o'; }
+let coachSessOpen = null; // keeps the session open after adding to it
 function coachTalkHtml(id, name, ended){
   const c = ct(), n = coachNotesFor(id), T = n.topics, done = T.filter(x=>x.done).length, S = n.sessions;
   let h = `<div class="coach-lock">🔒 ${c.talkPrivate.replace('{name}', coachEsc(name))}</div>`;
@@ -13217,11 +13219,12 @@ function coachTalkHtml(id, name, ended){
       + `<textarea class="small-input coach-note" id="ct-note" rows="5" placeholder="${coachEsc(c.talkNotePh)}">${coachEsc((n.note && n.note.text) || '')}</textarea>`
       + `<button class="primary-btn settings-row" id="ct-save">${c.talkSave}</button>`;
   }
-  if(S.length) h += `<h3 class="coach-h">${c.talkEarlier}</h3>` + S.map(s=>`<details class="coach-session"><summary>${coachDate(s.at)}${(s.topics || []).length ? ` · ${c.talkTopicsN.replace('{n}', s.topics.length)}` : ''}</summary>`
+  if(S.length) h += `<h3 class="coach-h">${c.talkEarlier}</h3>` + S.map(s=>`<details class="coach-session"${coachSessOpen === s.id ? ' open' : ''}><summary>${coachDate(s.at)}${(s.topics || []).length ? ` · ${c.talkTopicsN.replace('{n}', s.topics.length)}` : ''}</summary>`
     + (s.note ? `<p class="coach-snote">${coachEsc(s.note).replace(/\n/g, '<br>')}</p>` : '')
+    + (s.edited ? `<small class="ct-when">${c.talkAddedOn.replace('{date}', coachDate(s.edited))}</small>` : '')
     + (()=>{ const L = (s.tasks || []).concat((n.tasks || []).filter(x=>x.sess === s.id)); return L.length ? `<div class="st-k">${c.ktSessionHead}</div><ul class="coach-stopics">${L.map(x=>`<li><div class="st-h">→ ${coachEsc(x.text)} <small>${coachEsc(c['kt_' + x.kind] || '')}${x.id && !x.sent ? ' · ' + c.ktDraft : ''}</small></div></li>`).join('')}</ul>` : ''; })()
     + ((s.topics || []).length ? `<ul class="coach-stopics">${s.topics.map(x=>`<li><div class="st-h">✓ ${coachEsc(x.text)}${x.src ? ` <small>${coachEsc(x.src)}</small>` : ''}</div>${x.note ? `<div class="st-n">${coachEsc(x.note).replace(/\n/g, '<br>')}</div>` : ''}</li>`).join('')}</ul>` : '')
-    + (ended ? '' : `<button class="ghost-btn coach-mini" data-sdel="${s.id}">${c.talkDelSession}</button>`) + `</details>`).join('');
+    + (ended ? '' : `<div class="coach-sbtns"><button class="ghost-btn coach-mini" data-sedit="${s.id}">✎ ${c.talkAddLater}</button><button class="ghost-btn coach-mini" data-sdel="${s.id}">${c.talkDelSession}</button></div>`) + `</details>`).join('');
   if(ended) h += `<button class="ghost-btn settings-row" id="ct-delall">${c.notesDelete}</button>`;
   return h;
 }
@@ -13282,6 +13285,18 @@ function coachTalkBind(body, id, rerender){
     x.text = val; x.mt = Date.now(); saveState(); rerender();
   }; });
   body.querySelectorAll('[data-tdel]').forEach(b=>{ b.onclick = ()=>{ n.topics = n.topics.filter(x=>x.id !== b.dataset.tdel); delMark('ct', b.dataset.tdel); saveState(); rerender(); }; });
+  // 2.28.1 (wish of the user): a saved session can still be added to, e.g. the next day
+  body.querySelectorAll('[data-sedit]').forEach(b=>{ b.onclick = async ()=>{
+    const s = n.sessions.find(x=>x.id === b.dataset.sedit); if(!s) return;
+    const html = `<textarea class="small-input" id="cs-note" rows="8" style="width:100%;min-height:160px;resize:vertical;font:inherit;line-height:1.45" placeholder="${coachEsc(c.talkNotePh)}">${coachEsc(s.note || '')}</textarea>`;
+    const p = uiDialog(c.talkAddTitle.replace('{date}', coachDate(s.at)), { html, confirm:true, okText:c.tSave });
+    setTimeout(()=>{ const t = document.getElementById('cs-note'); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 50);
+    if((await p) !== true) return;
+    const v = document.getElementById('cs-note').value.trim();
+    if(v === (s.note || '').trim()) return;
+    const t0 = Date.now(); s.note = v; s.edited = t0; s.mt = t0;
+    coachSessOpen = s.id; saveState(); rerender(); coachSessOpen = null;
+  }; });
   body.querySelectorAll('[data-sdel]').forEach(b=>{ b.onclick = async ()=>{
     if(!(await uiDialog(c.talkDelAsk, { confirm:true, okText:c.tDel }))) return;
     n.sessions = n.sessions.filter(x=>x.id !== b.dataset.sdel); delMark('cs', b.dataset.sdel); saveState(); rerender();
