@@ -13,7 +13,12 @@ Der Nutzer ist kein Entwickler. Erkläre Schritte einfach und auf Deutsch.
 eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hilfe (Betreiber: eWolfe GbR). Nie als Werk einer einzelnen
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
-## Übergabe – Stand 07.12.2026 (Version 2.25.0 live, gepusht; Supabase-Migration `coach_license` live) – zuerst lesen
+## Übergabe – Stand 12.12.2026 (Version 2.28.1 live, gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live) – zuerst lesen
+- **Neu (7.–12.12.2026):** Coach-Bereich groß mit gegliederten Themen (2.26.x); **Aufgaben vom Coach** (2.27.0–2.28.1): Coach gibt Aufgaben mit,
+  Coachee legt sie in Habit Tracker/Tagebuch/Notizbuch, sie bleiben nach dem Coaching; Schlüssel der Coachee automatisch (`coach_links.client_pub/priv`);
+  „Gespräch speichern“ schickt nichts, eigener Knopf „Aufgaben senden“; frühere Gespräche ergänzbar. Coachee sieht nie die Notizen des Coaches.
+  Anleitungen für Coaches/Coachees in `Ausgang/Coach-Test – Anleitungen (09.12.2026)/`, Bauskript `eWolfe-Skripte/Anleitungen-Coach/build.py`.
+  **Offen:** Test mit zwei Konten auf dem iPad, Kontakt-Mail für die Anleitungen, App-Analyse „vereinfachen/weglassen“. Einzelheiten: Handoff-Eintrag vom 12.12.2026.
 - **Neu (30.11.–7.12.2026):** 2.24.0 Karte des Tages, **2.25.0 Offline-Modus** (`sw.js`); Business Case intern/extern, Lebensrad-Fragebogen (Entwurf),
   Discord-Post, Ausgang wie bei Habivale (offene Themenordner oben, Erledigtes in `Ausgang/veraltet/`). Einzelheiten: Handoff-Eintrag vom 07.12.2026.
   **Tests:** alle Playwright-Kontexte mit `service_workers='block'` (sonst fängt WebKit Supabase unter dem Service Worker nicht mehr ab).
