@@ -2926,7 +2926,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.32.0';
+const APP_VERSION = '2.32.1';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -6106,8 +6106,8 @@ Object.assign(I18N.de, {"stickerNames": {"leaf": "Blatt", "moon": "Mond", "sun":
 Object.assign(I18N.en, {"stickerNames": {"leaf": "Leaf", "moon": "Moon", "sun": "Sun", "wave": "Wave", "heart-pink": "Pink heart", "heart-red": "Red heart", "star": "Star", "mountains": "Mountains", "rainbow-land": "Rainbow land", "music": "Music", "lotus": "Blue lotus", "cherry": "Cherry branch", "rose": "Rose", "fox": "Fox", "rabbit": "Rabbit", "dog": "Dog", "rainbow": "Rainbow", "treasure": "Treasure chest"}});
 Object.assign(I18N.de, {"diaryCoverPick": "Cover"});
 Object.assign(I18N.en, {"diaryCoverPick": "Cover"});
-Object.assign(I18N.de, { diaryFormat:'Format' });
-Object.assign(I18N.en, { diaryFormat:'Format' });
+Object.assign(I18N.de, { diaryFormat:'Format', diaryNewBookHint:'Notizbuch oder Querformat? Das stellst du danach am Cover über das Zahnrad ein.' });
+Object.assign(I18N.en, { diaryFormat:'Format', diaryNewBookHint:'Notebook or landscape? You can set that afterwards on the cover with the gear.' });
 Object.assign(I18N.de, { diaryLandPhone:'Tipp: Auf dem Handy ist das Hochformat angenehmer. Das Querformat eignet sich besser für Tablet und Computer.' });
 Object.assign(I18N.de, { diaryLandPhoneWarn:'Querformat auf dem Handy?\n\nAuf dem Handy wird eine Querformat-Seite sehr klein: die Schrift ist winzig und Schreiben und Zeichnen sind mühsam. Das Format gilt für das ganze Buch und lässt sich nur ändern, solange das Buch noch leer ist.\n\nWenn du vor allem am Handy schreibst, nimm lieber das Hochformat.', diaryLandKeep:'Trotzdem Querformat' });
 Object.assign(I18N.en, { diaryLandPhoneWarn:'Landscape on a phone?\n\nOn a phone a landscape page becomes very small: the text is tiny and writing and drawing are fiddly. The format applies to the whole book and can only be changed while the book is still empty.\n\nIf you mostly write on your phone, portrait is the better choice.', diaryLandKeep:'Landscape anyway' });
@@ -8353,9 +8353,15 @@ function tbNewBook(format, kind, write){
   tbRender();
   if(write) tbOpenFirstPage();
 }
-// 13.12.2026 (2.32.0): a new book with one tap – a guided diary in portrait opens right on its first page.
+// 13.12.2026 (2.32.0): a new book in one step – it opens right on its first page in portrait.
 // Kind (guided / free / notebook) and format (portrait / landscape) can be changed in the settings as long as the book is empty.
-function tbNewBookAsk(){ tbNewBook('portrait', 'guided', true); }
+// 13.12.2026: one question stays – guided or free (wish of the user); notebook and format are in the settings
+async function tbNewBookAsk(){
+  const d = t();
+  const kind = await uiDialog(d.diaryNewBook + '\n\n' + d.diaryKindText + '\n\n' + d.diaryNewBookHint, { okText:d.diaryGuided, altText:d.diaryFree, confirm:true });
+  if(kind !== true && kind !== 'alt') return;
+  tbNewBook('portrait', kind === true ? 'guided' : 'free', true);
+}
 // a book counts as empty while none of its pages holds anything
 const tbBookEmpty = diary=>!!diary && diary.seiten.every(p=>p.type === 'titel' || ((tbPlainEmpty(p) || tbGuidedEmpty(p)) && !p.head && !p.date));
 function tbEnsureYear(year){
