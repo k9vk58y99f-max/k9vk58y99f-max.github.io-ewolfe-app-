@@ -2517,8 +2517,6 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
     </div>
     <div class="settings-section lib-view-section">
       <div class="settings-head" id="t-set-libview">Bibliothek</div>
-      <div class="seg lib-view-seg" id="libview-seg"></div>
-      <p class="settings-note" id="t-libview-hint"></p>
       <label class="coach-check settings-row" style="margin-top:8px"><input type="checkbox" id="set-startnews" onchange="startNewsSet(this.checked)"><span id="t-startnews"></span></label>
     </div>
     <div class="settings-section">
@@ -2926,7 +2924,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.32.2';
+const APP_VERSION = '2.33.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -7246,7 +7244,7 @@ function renderAreasPage(){
   const card = a=>{
     const open = a === areasOpenA, ist = areasDraft.ist[a], wish = areasDraft.wish[a], joy = a === 'freude';
     const qs = (d.areaQuestions && d.areaQuestions[a]) || [];
-    const sum = joy ? (areasDraft.joy !== null ? areasDraft.joy + ' %' : '–') : `${ist} → ${wish}`;
+    const sum = joy ? (areasDraft.joy !== null ? areasDraft.joy + ' %' : d.joyNone) : `${ist} → ${wish}`; // 2.33.0: words instead of a bare dash
     return `<div class="area-card area-acc${open ? ' open' : ''}${joy ? ' area-joy' : ''}" data-a="${a}">
       <button class="area-acc-head" onclick="areasToggle('${a}')"><span class="area-card-name">${areaIco(a)}${d.bereiche[a]}</span><span class="area-acc-sum" id="asum-${a}">${sum}</span></button>
       ${open ? `<div class="area-acc-body">
@@ -7286,7 +7284,7 @@ function areasJoyHtml(){
   // 2.20.0: the sun is the knob of a slider (wish of the user); untouched it rests pale at the expected value
   const v = sel !== null ? sel : Math.max(1, Math.min(100, Math.round(e)));
   return `<div class="area-q-title">${escapeHtml(d.joyFeelQ)}</div>
-    <div class="area-sl"><div class="area-sl-lab"><span>${escapeHtml(d.joyTitle)}</span><b id="ajoy">${sel !== null ? sel + ' %' : '–'}</b></div>
+    <div class="area-sl"><div class="area-sl-lab"><span>${escapeHtml(d.joyTitle)}</span><b id="ajoy">${sel !== null ? sel + ' %' : escapeHtml(d.joyNone)}</b></div>
       <input type="range" class="range-ist range-joy${sel === null ? ' untouched' : ''}" min="1" max="100" value="${v}" style="--v:${v}%;--n:${v}" aria-label="${escapeHtml(d.joyTitle)}" oninput="areasJoy(this)"></div>
     <p class="joy-expected">${escapeHtml(d.joyExpected.replace('{e}', e))}</p>`;
 }
@@ -8714,13 +8712,11 @@ function setLibView(v){
 function libViewSegHtml(){
   if(CCA) return '';
   const d = t(), s = libSimple();
-  return `<div class="seg lib-view-seg"><button class="seg-btn${s ? '' : ' active'}" onclick="setLibView('room')">${d.libViewRoom}</button><button class="seg-btn${s ? ' active' : ''}" onclick="setLibView('simple')">${d.libViewSimple}</button></div>`;
+  return `<div class="seg lib-view-seg"><button class="seg-btn${s ? '' : ' active'}" onclick="setLibView('room')">${d.libViewRoom}</button><button class="seg-btn${s ? ' active' : ''}" onclick="setLibView('simple')" title="${escapeHtml(d.libViewHint)}">${d.libViewSimple}</button></div>`;
 }
+// 2.33.0 (Ältestenrat, point 6): Room/Simple only under the bookcase; the settings keep the switch for the opening news
 function renderLibViewSettings(){
-  const d = t(), el = document.getElementById('libview-seg'); if(!el) return;
-  document.getElementById('t-set-libview').textContent = d.setLibView;
-  el.outerHTML = libViewSegHtml().replace('class="seg lib-view-seg"', 'class="seg lib-view-seg" id="libview-seg"');
-  document.getElementById('t-libview-hint').textContent = d.libViewHint;
+  const d = t(), h = document.getElementById('t-set-libview'); if(h) h.textContent = d.setLibView;
   const sn = document.getElementById('set-startnews'); if(sn){ sn.checked = startNewsOn(); document.getElementById('t-startnews').textContent = d.startNewsSetting; }
 }
 function tbRenderLibrarySimple(){
