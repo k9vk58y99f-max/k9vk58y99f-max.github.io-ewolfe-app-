@@ -500,6 +500,9 @@ html.diary-open #goal-edit-modal{ z-index:270; }
 .small-textarea{ resize:vertical; min-height:50px; }
 .form-block{ background:var(--ew-panel-2); border-radius:14px; padding:14px; margin-bottom:14px; }
 .multi-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.multi-tags.invalid{ outline:1px solid #ff8a8a; outline-offset:4px; border-radius:10px; } /* 2.31.0: an event needs at least one area */
+.ev-need-area{ display:none; color:#ff8a8a; font-size:var(--fs-small, 13px); margin:2px 0 10px; }
+.multi-tags.invalid + .ev-need-area{ display:block; }
 .tag-opt{ font-size:12px; padding:6px 10px; border-radius:16px; border:1px solid var(--ew-line); cursor:pointer; color:var(--ew-text-dim); }
 .tag-opt.on{ background:var(--ew-turquoise); border-color:var(--ew-turquoise); color:#04241d; font-weight:600; }
 .event-impact{ display:flex; gap:14px; font-size:12px; margin-top:6px; }
@@ -1559,6 +1562,8 @@ input[type=range].range-wish{ background:linear-gradient(90deg, #8a6420 0, #eca8
 #goals-page .ev-ov-area{ background:rgba(201,154,46,0.18); color:#7a5000; }
 #goals-page .goal-table-card p, #goals-page .goal-table-card .note{ color:#4a4033; background:none; border:none; box-shadow:none; padding:4px 6px; }
 #goals-page .goal-table-card .impact-pos{ color:#2f7d4f; } #goals-page .goal-table-card .impact-neg{ color:#b23a2e; }
+html:not(.theme-retreat):not(.theme-cca) #goals-page .goal-table-card .ev-ov-add{ color:#8a5a00 !important; border:1px solid #c99a2e !important; background:transparent !important; } /* 2.31.0: readable on the light card */
+html.theme-biz:not(.theme-retreat):not(.theme-cca) #goals-page .goal-table-card .ev-ov-add{ color:#6e5424 !important; border-color:#ab8b54 !important; }
 /* home page (1.78.0): the content scrolls UNDER the frame – the frame lies above it and covers everything outside it */
 body::before{ z-index:60; box-shadow:0 0 0 200vmax #0b0f2c; }
 body:has(.page-modal.open)::before, body:has(.tb-overlay.open)::before{ box-shadow:none; }
@@ -2793,6 +2798,39 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
   </div>
 </div>
 
+<!-- 2.31.0: add or change an event – opened from the goals page -->
+<div class="modal-backdrop" id="event-edit-modal">
+  <div class="modal">
+    <div class="modal-top">
+      <h2 class="modal-title" id="ev-edit-title">Ereignis</h2>
+      <button class="icon-btn" onclick="closeModal('event-edit-modal')"><img class="gold-x" src="img/icons/ico-close.webp" alt="✕"></button>
+    </div>
+    <div id="event-form">
+      <input class="small-input" id="ev-title" placeholder="Was ist passiert?">
+      <input class="small-input" id="ev-date" type="date">
+      <div class="multi-tags" id="ev-bereiche"></div>
+      <div class="ev-need-area" id="ev-need-area"></div>
+      <div class="slider-row">
+        <label id="ev-pos-label">Positive Auswirkung (0–100) <span class="val" id="ev-pos-val">0</span></label>
+        <input type="range" id="ev-pos" min="0" max="100" value="0">
+      </div>
+      <input class="small-input" id="ev-pos-reason" placeholder="Begründung (positiv)">
+      <div class="slider-row">
+        <label id="ev-neg-label">Negative Auswirkung (0–100) <span class="val" id="ev-neg-val">0</span></label>
+        <input type="range" id="ev-neg" min="0" max="100" value="0">
+      </div>
+      <input class="small-input" id="ev-neg-reason" placeholder="Begründung (negativ)">
+      <div class="note" id="ev-note">Ein Ereignis verändert deinen Lebensrad-Wert nicht automatisch. Du entscheidest bei der nächsten Bewertung selbst, ob sich etwas verändert hat.</div>
+      <button class="primary-btn" style="width:100%;margin-top:10px;" id="ev-save-btn" onclick="addEvent(false)">Ereignis speichern</button>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="ghost-btn" style="flex:1;" id="ev-save-more-btn" onclick="addEvent(true)">Speichern &amp; weiteres Ereignis</button>
+        <button class="ghost-btn" style="flex:1;" id="ev-cancel-btn" onclick="closeModal('event-edit-modal')">Abbrechen</button>
+      </div>
+      <button class="ghost-btn ge-del" style="width:100%;margin-top:8px;display:none;" id="ev-del-btn" onclick="deleteEvent(evEditId)">Löschen</button>
+    </div>
+  </div>
+</div>
+
 <!-- 1.99.2: the clipboard – a habit tracker, one sheet per week -->
 <div class="modal-backdrop" id="habit-modal">
   <div class="modal habit-modal">
@@ -2830,44 +2868,20 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
       <button class="ghost-btn" style="width:100%;margin-top:12px;" id="update-value-btn">Bewertung aktualisieren</button>
     </div>
 
+    <!-- 2.31.0: goals and events are only shown here; they are added and changed on the goals page (one place) -->
     <div class="tab-panel" id="tab-ziele">
       <div id="goals-list"></div>
-      <div class="form-block" id="goal-form-block">
-        <div id="goal-slots"></div>
-        <button class="ghost-btn" style="width:100%;margin-bottom:8px;" id="goal-add-slot-btn">+ Weiteres Ziel</button>
-        <button class="primary-btn" style="width:100%;" id="goal-save-btn">Ziele speichern</button>
-      </div>
-      <div class="note" id="goal-max-note" style="display:none;">Maximal 5 aktive Ziele pro Bereich.</div>
+      <button class="ghost-btn detail-to-goals" data-k="goalsEdit" style="width:100%;margin-top:12px;" onclick="detailToGoals()">Ziele bearbeiten</button>
     </div>
 
     <div class="tab-panel" id="tab-erreicht">
       <div id="goals-done-list"></div>
+      <button class="ghost-btn detail-to-goals" data-k="goalsEdit" style="width:100%;margin-top:12px;" onclick="detailToGoals()">Ziele bearbeiten</button>
     </div>
 
     <div class="tab-panel" id="tab-ereignisse">
       <div id="events-list"></div>
-      <div class="form-block" id="event-form" style="display:none;">
-        <input class="small-input" id="ev-title" placeholder="Was ist passiert?">
-        <input class="small-input" id="ev-date" type="date">
-        <div class="multi-tags" id="ev-bereiche"></div>
-        <div class="slider-row">
-          <label id="ev-pos-label">Positive Auswirkung (0–100) <span class="val" id="ev-pos-val">0</span></label>
-          <input type="range" id="ev-pos" min="0" max="100" value="0">
-        </div>
-        <input class="small-input" id="ev-pos-reason" placeholder="Begründung (positiv)">
-        <div class="slider-row">
-          <label id="ev-neg-label">Negative Auswirkung (0–100) <span class="val" id="ev-neg-val">0</span></label>
-          <input type="range" id="ev-neg" min="0" max="100" value="0">
-        </div>
-        <input class="small-input" id="ev-neg-reason" placeholder="Begründung (negativ)">
-        <div class="note">Ein Ereignis verändert deinen Lebensrad-Wert nicht automatisch. Du entscheidest bei der nächsten Bewertung selbst, ob sich etwas verändert hat.</div>
-        <button class="primary-btn" style="width:100%;margin-top:10px;" id="ev-save-btn" onclick="addEvent(false)">Ereignis speichern</button>
-        <div style="display:flex;gap:8px;margin-top:8px;">
-          <button class="ghost-btn" style="flex:1;" id="ev-save-more-btn" onclick="addEvent(true)">Speichern &amp; weiteres Ereignis</button>
-          <button class="ghost-btn" style="" id="ev-cancel-btn" onclick="closeEventForm()">Abbrechen</button>
-        </div>
-      </div>
-      <button class="ghost-btn" style="width:100%;" id="event-add-toggle">+ Neues Ereignis</button>
+      <button class="ghost-btn detail-to-goals" data-k="eventsEdit" style="width:100%;margin-top:12px;" onclick="detailToGoals(true)">Ereignisse bearbeiten</button>
     </div>
   </div>
 </div>
@@ -2912,7 +2926,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.30.0';
+const APP_VERSION = '2.31.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -2979,7 +2993,7 @@ function isBuiltInMeditation(id){ return DEFAULT_MEDITATIONEN.some(m=>m.builtIn 
 const APP_BUILD = '2026-12-13';
 /* ================= i18n ================= */
 const I18N = {
-  de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse. Tippe im Lebensrad auf einen Bereich, um eines anzulegen.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um den Bereich zu öffnen.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
+  de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', eventsEdit:'Ereignisse bearbeiten', evNewTitle:'Neues Ereignis', evEditTitle:'Ereignis ändern', evDeleteConfirm:'Das Ereignis „{t}“ wirklich löschen?', evNeedArea:'Wähle mindestens einen Bereich.', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um es zu ändern.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
     sceneHint:'Tippe auf einen Bereich für Details.', newEval:'Neue Bewertung', evalTitle:'Neue Bewertung',
     evalSub:'Wie schätzt du deine fünf Lebensbereiche gerade ein? Es gibt keine falschen Werte.', save:'Speichern',
     bereiche:{gesundheit:'Gesundheit',beziehungen:'Beziehungen',finanzen:'Finanzen',berufung:'Berufung',sinn:'Spiritualität', freude:'Lebensfreude'},
@@ -2999,7 +3013,7 @@ const I18N = {
     cmpUp:'Du hast dich weiterentwickelt: In {n} von 5 Bereichen hast du dich verbessert.', cmpUp1:'Du hast dich weiterentwickelt: In einem Bereich hast du dich verbessert.', cmpUpAll:'Du hast dich weiterentwickelt: In allen Bereichen hast du dich verbessert.', cmpDown:'Rückschritte gehören zum Leben dazu. Es ist wie beim Tanzen: Manchmal braucht es zwei Schritte zurück, um drei Schritte voranzukommen.', cmpSame:'Dein Lebensrad ist stabil geblieben.', diaryInsertWheel:'Lebensrad einfügen', diaryAreasPage:'Lebensbereiche', winsPage:'Erfolge der Woche', winsWeek:'KW {n} · {from} – {to}', winsHabits:'Gewohnheiten: {n} von {m} Häkchen', winsWeekly:'Wöchentlich: {n} von {m}', winsGoal:'Ziel erreicht: {g}', winsShare:'Teilen', winsShareText:'Meine Erfolge der Woche in eWolfe', winsShareSaved:'Das Bild deiner Erfolge der Woche wurde gespeichert. Du findest es in deinen Downloads und kannst es von dort teilen.', winsProud:'Worauf bin ich diese Woche besonders stolz?', winsHint:'Es ist Sonntag – Zeit für deine Erfolge der Woche.', winsHintGo:'Seite anlegen', monthPage:'Monatsrückblick', monthTitle:'Mein Monat', monthStats:'Häkchen: {h} · Ziele erreicht: {g} · Lebensräder: {w}', monthProud:'Besonders stolz', monthFazit:'Mein Fazit', evalClose:'Schließen',
     compareOn:'Vergleichen', compareOff:'Abbrechen', compareShow:'Vergleich anzeigen', cmpWish:'Wunsch', joyFeelQ:'Wie viel Freude hast du an deinem Leben? Nicht an einem einzelnen Tag – denk an die letzten Wochen.', joyExpected:'Nach deinem Lebensrad erwartet: {e} %', joyNone:'noch offen', joyTitle:'Lebensfreude', joyInfo:'Gespürte Lebensfreude: {f}\nNach deinem Lebensrad erwartet: {e} %\n\nDie erwartete Lebensfreude beginnt bei 50 % und wächst mit jedem Lebensrad um so viel, wie deine fünf Bereiche im Durchschnitt gewachsen sind; wachsen alle fünf, kommen 5 Punkte dazu. Die Sonne zeigt, wie viel Freude du selbst an deinem Leben hast – nicht an einem einzelnen Tag, sondern in den letzten Wochen.', joyAhead:'Schön – deine Freude ist dir sogar ein Stück voraus.', joyDeepTitle:'Dein Rad wächst – deine Lebensfreude noch nicht', joyDeepText:'Das darf so sein. Lebensfreude muss nicht automatisch mit dem Lebensrad wachsen, aber sie kann es. Wenn sie es gerade nicht tut, dürfen wir tiefer schauen:', joyDeepQs:['Wächst du in den Bereichen, die dir wirklich wichtig sind – oder in denen, die man „sollte“?', 'Gibt es etwas, das dir Kraft nimmt und im Rad gar nicht vorkommt?', 'Wann hast du zuletzt etwas nur aus Freude getan?'], joyGrowV:['Deine Freude wächst mit deinem Lebensrad – das ist ein Grund zu feiern!', 'Dein Rad wächst und deine Freude wächst mit. Genieß diesen Moment!', 'Mehr Freude als beim letzten Mal – du spürst, dass sich etwas bewegt. Wunderbar!', 'Deine Schritte kommen als Freude zu dir zurück. Feier das ruhig ein bisschen!'], joyAheadV:['Deine Freude ist deinem Lebensrad sogar ein Stück voraus – wie schön!', 'Du spürst mehr Freude, als dein Rad erwarten lässt. Was für ein Geschenk!'], joyToDiary:'Ins Tagebuch', joyCardBtn:'Impuls für Lebensfreude', joyDiaryHead:'Lebensfreude – tiefer schauen ({date})', joyCmp:'Lebensfreude: {a} % → {b} %',
     goalLabel:'Ziel', addMoreGoal:'+ Weiteres Ziel', saveGoals:'Ziele speichern',
-    achievedCategory:'Erreichte Ziele', noAchievedGoals:'Noch keine erreichten Ziele in diesem Bereich.', achievedOn:'Erreicht am',
+    achievedCategory:'Erreichte Ziele', noAchievedGoals:'Noch keine erreichten Ziele in diesem Bereich.', noAreaGoals:'Noch keine Ziele in diesem Bereich.', achievedOn:'Erreicht am',
     diaryTitle:'Tagebuch', diaryLibrary:'Bibliothek', diaryOpen:'Aufschlagen', diaryImgDelete:'Foto löschen', diaryImgResize:'Größe ändern', diaryImgDeleteConfirm:'Dieses Foto wirklich löschen?', diaryToLibrary:'Zur Bibliothek',
     diaryNoEntries:'Noch keine vergangenen Tagebücher.', diaryNewPage:'Neue Seite',
     diaryPageLined:'Liniert', diaryPageGrid:'Kariert', diaryPageDotted:'Gepunktet', diaryPageBlank:'Leer',
@@ -3030,7 +3044,7 @@ const I18N = {
     mediTitle:'Achtsamkeit', syncBtnTitle:'Cloud-Sync', syncTitle:'Cloud-Sync', syncIntro:'Melde dich an, damit deine Daten auf allen deinen Geräten gleich bleiben. Sie werden auf deinem Gerät verschlüsselt, bevor sie es verlassen.', syncEmail:'E-Mail', syncPassword:'Passwort', syncSignIn:'Anmelden', syncSignUp:'Konto erstellen', syncSignOut:'Abmelden', syncNowBtn:'Jetzt synchronisieren', syncPrivacy:'Deine Daten werden auf deinem Gerät verschlüsselt (Ende-zu-Ende), bevor sie zum Server in Frankfurt (EU) gehen. Lesen können sie nur deine Geräte – niemand sonst, auch wir nicht.', syncAs:'Angemeldet als', syncLast:'Zuletzt synchronisiert um', syncNever:'Noch nicht synchronisiert.', syncKeepLocal:'Beim Abmelden bleiben alle Daten auf diesem Gerät erhalten.', stSyncing:'Synchronisiere …', stPending:'Änderungen warten auf die Synchronisation.', stDeferred:'Die Synchronisation wartet, bis du mit dem Bearbeiten fertig bist.', stError:'Synchronisation fehlgeschlagen:', eFill:'Bitte E-Mail und Passwort eingeben.', eBadLogin:'E-Mail oder Passwort stimmt nicht.', eExists:'Für diese E-Mail gibt es schon ein Konto. Bitte melde dich an.', eWeak:'Das Passwort erfüllt noch nicht alle Regeln.', eNotConfirmed:'Bitte bestätige zuerst deine E-Mail über den Link in der Mail.', eRate:'Zu viele Versuche. Bitte warte einen Moment.', eEmail:'Bitte gib eine gültige E-Mail-Adresse an.', eNetwork:'Keine Verbindung zum Server. Prüfe dein Internet. (In der Claude-Vorschau ist der Sync nicht möglich, nutze die eigene App-Adresse.)', eGeneric:'Fehler:', eConfirmMail:'Fast fertig: Wir haben dir eine Bestätigungsmail geschickt. Bitte bestätige sie und melde dich danach an.', eSession:'Die Anmeldung ist abgelaufen. Bitte melde dich neu an.', eConflict:'Es gab gleichzeitig Änderungen auf einem anderen Gerät. Bitte tippe gleich noch einmal auf „Jetzt synchronisieren“.', syncFirstMerge:'Auf diesem Gerät und in deinem Konto gibt es schon Daten. Sie werden zusammengeführt, dabei wird nichts gelöscht. Tipp: Speichere vorher ein Backup (⬇).', syncOtherAccount:'Dieses Gerät enthält Daten, die zu einem anderen Konto gehören könnten. Wenn du fortfährst, werden sie mit deinem Konto {email} zusammengeführt und dort gespeichert.', syncMergeOk:'Zusammenführen', gateWelcome:'Willkommen bei eWolfe', gateIntroUp:'Erstelle dein Konto. Deine Daten werden dann sicher gespeichert und sind auf all deinen Geräten gleich.', gateIntroIn:'Willkommen zurück! Melde dich mit deinem Konto an.', gateHaveAccount:'Ich habe schon ein Konto – anmelden', gateNoAccount:'Noch kein Konto? Konto erstellen', gateForgot:'Passwort vergessen?', gateForgotTitle:'Passwort vergessen', gateForgotIntro:'Gib deine E-Mail ein. Wir schicken dir einen Link, mit dem du ein neues Passwort festlegen kannst.', gateForgotSend:'Link senden', gateForgotSent:'Falls es ein Konto mit dieser E-Mail gibt, ist jetzt eine Mail mit einem Link unterwegs. Öffne den Link und lege ein neues Passwort fest. Schau auch im Spam-Ordner nach.', gateBackToSignIn:'Zurück zur Anmeldung', gateNewPwTitle:'Neues Passwort', gateNewPwIntro:'Lege jetzt ein neues Passwort für {email} fest.', gateNewPwPh:'Neues Passwort', gateNewPwSave:'Passwort speichern', gateNewPwDone:'Dein neues Passwort ist gespeichert. Du bist angemeldet und kannst dich ab jetzt überall damit anmelden.', gateLinkExpired:'Der Link ist abgelaufen oder wurde schon benutzt. Bitte fordere über „Passwort vergessen?“ einen neuen an.', eSamePw:'Das neue Passwort muss sich vom alten unterscheiden.', syncDoneMerged:'Fertig: Die Daten dieses Geräts und deines Kontos wurden zusammengeführt.', syncDonePulled:'Fertig: Deine Daten wurden aus dem Konto geladen.', syncDoneUploaded:'Fertig: Deine Daten sind jetzt im Konto gespeichert.', mediSub:'Sammle Meditationen und Links, die dir guttun.', mediNone:'Noch nichts gesammelt.', mediTitlePh:'Titel', mediUrlPh:'Link (optional)', mediNotesPh:'Notiz (optional)', mediAttach:'🎵 Audio/Video anhängen', mediAttachLimit:'Größere Dateien nutzen mehr vom App-Speicher – bei sehr großen Dateien lieber einen Link.', mediTooBig:'Dafür ist gerade nicht genug Platz im App-Speicher ({room} frei). Bitte eine kleinere Datei wählen, vorher ein Backup exportieren, oder stattdessen einen Link eintragen.', mediRemoveFile:'Datei entfernen', mediBoxNote:'Vier gleich lange Atemzüge, wie die Seiten eines Quadrats: einatmen, halten, ausatmen, halten – je 4 Sekunden. Folge einfach dem Punkt, während sich der Lotus mit deinem Atem öffnet und schließt. Sanfte Handpan-Musik begleitet dich.', breathStart:'Starten', breathPause:'Pause', breathResume:'Weiter', breathStop:'Beenden', breathIn:'Einatmen', breathHold:'Halten', breathOut:'Ausatmen', breathRound:'Runde', breathMusicOn:'Musik ausschalten', breathMusicOff:'Musik einschalten', mediAdd:'Meditation oder Übung hinzufügen', mediStart:'Starten', langPickTitle:'Willkommen bei eWolfe', mediLemonNote:'Bevor du beginnst: Halte ein ätherisches Lemon-Öl bereit. Falls du keines zur Hand hast, nimm einfach die frische Schale einer Zitrusfrucht – ihr Duft begleitet dich ebenso gut durch die Meditation.',
     tblTitle:'Ziele im Überblick', goalsSub:'Bis zu 5 Ziele pro Lebensbereich – am besten eine gute Mischung: ein paar kleine Ziele, die du schnell erreichst, einige mittlere und höchstens ein großes, langfristiges Ziel.', tblAchTitle:'Erreichte Ziele im Überblick', tblAchCount:'Erreicht', tblAchLabel:'Erreicht', tblAchNone:'Noch keine erreichten Ziele.', tblAchHint:'Zuletzt erreichte Ziele stehen oben. Tippe auf ein Feld, um die erreichten Ziele des Bereichs zu öffnen.', tblArea:'Bereiche', tblDesc:'', tblStand:'Datum', tblPts:'Pkt.', tblReason:'Grund', tblActions:'Maßnahme', tblHint:'Tippe auf ein Feld, um den Bereich zu öffnen. Unter der Prozentzahl: Veränderung seit der vorherigen Bewertung.',
     areaDesc:{ gesundheit:'Fitness, Ernährung, Erholung, Entspannung, Lebenserwartung', beziehungen:'Familie, Partnerschaft, Freunde, Zuwendung zu sich selbst', finanzen:'Einkommen, Wohlstand, Vermögen, Investitionen', berufung:'Aufgaben, Leistungen, Karriere, Erfolg', sinn:'Persönlichkeit, Sinn, Selbstverwirklichung, Erfüllung, Glück', freude:'Lachen, Leichtigkeit, Hobbys, Genuss, Begeisterung' } },
-  en:{ appName:'eWolfe', navAreas:'Areas', areasTitle:'Areas of life', areasIntro:'Your wheel of life is made of five areas. Together they show you how balanced your life is right now – and joy in life grows out of them.', areasText:{ gesundheit:'Your physical and mental fitness, your energy, your diet, your sleep and restful breaks.', beziehungen:'Your relationship with yourself, your partnership, family, friendships and social contacts.', finanzen:'Your financial security, your savings, your spending habits and how you handle money.', berufung:'Fulfilment at work, career and personal growth – and the feeling of doing something meaningful rather than just earning money.', sinn:'Inner peace, mindfulness, your values and the meaning you find – the connection to yourself or to something greater.', freude:'Joy in life is not the mood of a single day but the joy you take in your life as a whole. You do not set it with a slider – it grows out of the other five areas. When they grow, joy in life often grows too. It does not have to, but it can. So we ask you how much joy you find in your life and compare it with what your wheel would lead us to expect. If joy does not grow along, that is no mistake but an invitation to look deeper.' }, areasHowTitle:'How to create your wheel of life', areasStep1Title:'Rate', areasStep1:'Go through the five areas one by one and move the slider to the value from 1 to 100 that most honestly describes where you are right now.', areasStep2Title:'The result', areasStep2:'The rounder your wheel, the more balanced your life. Spikes and dents show you at a glance where you are losing energy right now – and where it is worth starting.', areasStartFirst:'Create your first wheel of life', areasContinue:'Continue with your wheels of life', goalsEdit:'Edit goals', navGoals:'Goals', newWheel:'Create new wheel of life', goalsTitle:'Goals', setNotes:'Notifications', noteUpdate:'A new version of eWolfe is available ({v}). Update to use it – your data stays as it is.', noteUpdateBtn:'Update now', noteSyncErr:'Syncing did not work.', noteSyncRetry:'Try again', noteNone:'', wheelDelete:'Delete', wheelDeleteConfirm:'Really delete the wheel of life from {date}? This cannot be undone.', tblEvTitle:'Events at a glance', tblEvNone:'No events yet. Tap an area in the wheel of life to add one.', tblEvHint:'Newest first. Tap an event to open its area.', navHome:'Wheel', navHistory:'History', navNew:'Rate', navDiary:'Library', navMedi:'Mindfulness', accountTitle:'Account & settings', settingsTitle:'Settings', setAccount:'Account & cloud sync', setLang:'Language', setBackup:'Backup', setReplay:'Play animation', sceneTitle:'Your Wheel of Life', sceneSub:'Your Lebensrad emerges from the eWolfe mark.',
+  en:{ appName:'eWolfe', navAreas:'Areas', areasTitle:'Areas of life', areasIntro:'Your wheel of life is made of five areas. Together they show you how balanced your life is right now – and joy in life grows out of them.', areasText:{ gesundheit:'Your physical and mental fitness, your energy, your diet, your sleep and restful breaks.', beziehungen:'Your relationship with yourself, your partnership, family, friendships and social contacts.', finanzen:'Your financial security, your savings, your spending habits and how you handle money.', berufung:'Fulfilment at work, career and personal growth – and the feeling of doing something meaningful rather than just earning money.', sinn:'Inner peace, mindfulness, your values and the meaning you find – the connection to yourself or to something greater.', freude:'Joy in life is not the mood of a single day but the joy you take in your life as a whole. You do not set it with a slider – it grows out of the other five areas. When they grow, joy in life often grows too. It does not have to, but it can. So we ask you how much joy you find in your life and compare it with what your wheel would lead us to expect. If joy does not grow along, that is no mistake but an invitation to look deeper.' }, areasHowTitle:'How to create your wheel of life', areasStep1Title:'Rate', areasStep1:'Go through the five areas one by one and move the slider to the value from 1 to 100 that most honestly describes where you are right now.', areasStep2Title:'The result', areasStep2:'The rounder your wheel, the more balanced your life. Spikes and dents show you at a glance where you are losing energy right now – and where it is worth starting.', areasStartFirst:'Create your first wheel of life', areasContinue:'Continue with your wheels of life', goalsEdit:'Edit goals', eventsEdit:'Edit events', evNewTitle:'New event', evEditTitle:'Edit event', evDeleteConfirm:'Really delete the event “{t}”?', evNeedArea:'Choose at least one area.', navGoals:'Goals', newWheel:'Create new wheel of life', goalsTitle:'Goals', setNotes:'Notifications', noteUpdate:'A new version of eWolfe is available ({v}). Update to use it – your data stays as it is.', noteUpdateBtn:'Update now', noteSyncErr:'Syncing did not work.', noteSyncRetry:'Try again', noteNone:'', wheelDelete:'Delete', wheelDeleteConfirm:'Really delete the wheel of life from {date}? This cannot be undone.', tblEvTitle:'Events at a glance', tblEvNone:'No events yet.', tblEvHint:'Newest first. Tap an event to change it.', navHome:'Wheel', navHistory:'History', navNew:'Rate', navDiary:'Library', navMedi:'Mindfulness', accountTitle:'Account & settings', settingsTitle:'Settings', setAccount:'Account & cloud sync', setLang:'Language', setBackup:'Backup', setReplay:'Play animation', sceneTitle:'Your Wheel of Life', sceneSub:'Your Lebensrad emerges from the eWolfe mark.',
     sceneHint:'Tap an area for details.', newEval:'New assessment', evalTitle:'New assessment',
     evalSub:'How do you rate your five life areas right now? There are no wrong values.', save:'Save',
     bereiche:{gesundheit:'Health',beziehungen:'Relationships',finanzen:'Finances',berufung:'Purpose',sinn:'Spirituality', freude:'Joy in life'},
@@ -3050,7 +3064,7 @@ const I18N = {
     cmpUp:'You have grown: you improved in {n} of 5 areas.', cmpUp1:'You have grown: you improved in one area.', cmpUpAll:'You have grown: you improved in all areas.', cmpDown:'Setbacks are part of life. It is like dancing: sometimes you need two steps back to move three steps forward.', cmpSame:'Your wheel of life has stayed steady.', diaryInsertWheel:'Insert wheel of life', diaryAreasPage:'Areas of life', winsPage:'Wins of the week', winsWeek:'Week {n} · {from} – {to}', winsHabits:'Habits: {n} of {m} ticks', winsWeekly:'Weekly: {n} of {m}', winsGoal:'Goal reached: {g}', winsShare:'Share', winsShareText:'My wins of the week in eWolfe', winsShareSaved:'The picture of your wins of the week was saved. You will find it in your downloads and can share it from there.', winsProud:'What am I especially proud of this week?', winsHint:'It is Sunday – time for your wins of the week.', winsHintGo:'Add the page', monthPage:'Month in review', monthTitle:'My month', monthStats:'Ticks: {h} · Goals reached: {g} · Life wheels: {w}', monthProud:'Especially proud of', monthFazit:'My conclusion', evalClose:'Close',
     compareOn:'Compare', compareOff:'Cancel', compareShow:'Show comparison', cmpWish:'Wish', joyFeelQ:'How much joy do you find in your life? Not on a single day – think of the last few weeks.', joyExpected:'Expected from your wheel of life: {e} %', joyNone:'not yet', joyTitle:'Joy in life', joyInfo:'Joy in life you feel: {f}\nExpected from your wheel of life: {e} %\n\nThe expected joy in life starts at 50 % and with every wheel grows by as much as your five areas have grown on average; if all five grow, 5 points are added. The sun shows how much joy you yourself find in your life – not on a single day, but over the last few weeks.', joyAhead:'Lovely – your joy is even a little ahead of you.', joyDeepTitle:'Your wheel is growing – your joy in life not yet', joyDeepText:'That is all right. Joy in life does not have to grow automatically with the wheel of life, but it can. When it does not right now, we may look deeper:', joyDeepQs:['Are you growing in the areas that truly matter to you – or in the ones you “should”?', 'Is there something that drains your strength and does not appear in the wheel at all?', 'When did you last do something just for joy?'], joyGrowV:['Your joy is growing with your wheel of life – that is a reason to celebrate!', 'Your wheel is growing and your joy grows with it. Enjoy this moment!', 'More joy than last time – you can feel that something is moving. Wonderful!', 'Your steps come back to you as joy. Go ahead and celebrate a little!'], joyAheadV:['Your joy is even a little ahead of your wheel of life – how lovely!', 'You feel more joy than your wheel would lead us to expect. What a gift!'], joyToDiary:'To the diary', joyCardBtn:'Impulse for joy in life', joyDiaryHead:'Joy in life – looking deeper ({date})', joyCmp:'Joy in life: {a} % → {b} %',
     goalLabel:'Goal', addMoreGoal:'+ Another goal', saveGoals:'Save goals',
-    achievedCategory:'Achieved goals', noAchievedGoals:'No achieved goals in this area yet.', achievedOn:'Achieved on',
+    achievedCategory:'Achieved goals', noAchievedGoals:'No achieved goals in this area yet.', noAreaGoals:'No goals in this area yet.', achievedOn:'Achieved on',
     diaryTitle:'Diary', diaryLibrary:'Library', diaryOpen:'Open', diaryImgDelete:'Delete photo', diaryImgResize:'Resize', diaryImgDeleteConfirm:'Really delete this photo?', diaryToLibrary:'Back to library',
     diaryNoEntries:'No past diaries yet.', diaryNewPage:'New page',
     diaryPageLined:'Lined', diaryPageGrid:'Grid', diaryPageDotted:'Dotted', diaryPageBlank:'Blank',
@@ -6389,10 +6403,8 @@ function applyLang(){
   document.querySelector('[data-tab="erreicht"]').textContent = d.achieved;
   document.querySelector('[data-tab="ereignisse"]').textContent = d.ereignisse;
   document.getElementById('update-value-btn').textContent = d.updateValue;
-  document.getElementById('goal-add-slot-btn').textContent = d.addMoreGoal;
-  document.getElementById('goal-save-btn').textContent = d.saveGoals;
-  document.getElementById('goal-max-note').textContent = d.maxGoals;
-  document.getElementById('event-add-toggle').textContent = d.newEvent;
+  document.querySelectorAll('.detail-to-goals').forEach(b=>{ b.textContent = d[b.dataset.k] + ' ›'; });
+  document.getElementById('ev-del-btn').textContent = d.delete;
   document.getElementById('ev-save-btn').textContent = d.saveEvent;
   document.getElementById('ev-save-more-btn').textContent = d.saveEventMore;
   document.getElementById('ev-cancel-btn').textContent = d.dialogCancel;
@@ -6401,6 +6413,8 @@ function applyLang(){
   document.getElementById('ev-pos-label').firstChild.textContent = d.evPos+' ';
   document.getElementById('ev-neg-label').firstChild.textContent = d.evNeg+' ';
   document.getElementById('ev-title').placeholder = d.evTitlePh;
+  document.getElementById('ev-note').textContent = d.evNote; // 2.31.0: was always German
+  document.getElementById('ev-need-area').textContent = d.evNeedArea;
   document.getElementById('t-wheel-hist-title').textContent = d.wheelHistTitle;
   document.getElementById('compare-toggle-btn').textContent = compareMode ? d.compareOff : d.compareOn;
   updateCompareBar();
@@ -6774,7 +6788,7 @@ function renderEventsOverview(){
   const evs = (state.ereignisse || []).slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||'')) || (y.ts||0)-(x.ts||0));
   const fmt = s=>{ if(!s) return ''; const dt = new Date(s + 'T12:00:00'); return isNaN(dt) ? s : dt.toLocaleDateString(state.settings.lang==='de' ? 'de-DE' : 'en-GB', {day:'2-digit', month:'2-digit', year:'numeric'}); };
   const items = evs.map(e=>`
-    <button class="ev-ov-item" data-area="${escapeHtml((e.bereiche||[])[0] || '')}">
+    <button class="ev-ov-item" data-id="${escapeHtml(e.id)}">
       <div class="ev-ov-top"><span class="ev-ov-title">${escapeHtml(e.title)}</span><span class="ev-ov-date">${fmt(e.date)}</span></div>
       <div class="ev-ov-areas">${(e.bereiche||[]).map(a=>`<span class="ev-ov-area">${escapeHtml(d.bereiche[a] || a)}</span>`).join('')}</div>
       <div class="event-impact">
@@ -6782,13 +6796,12 @@ function renderEventsOverview(){
         ${e.negImpact>0 ? `<span class="impact-neg">-${e.negImpact}${e.negReason ? ' · ' + escapeHtml(e.negReason) : ''}</span>` : ''}
       </div>
     </button>`).join('');
-  wrap.innerHTML = `<div class="goal-table-card"><h3>${d.tblEvTitle}</h3>${items || `<div class="note">${d.tblEvNone}</div>`}<div class="goal-table-hint">${evs.length ? d.tblEvHint : ''}</div></div>`;
+  wrap.innerHTML = `<div class="goal-table-card"><h3>${d.tblEvTitle}</h3><button class="ghost-btn ev-ov-add" style="width:100%;margin-bottom:12px;" onclick="evEditOpen(null)">${d.newEvent}</button>${items || `<div class="note">${d.tblEvNone}</div>`}<div class="goal-table-hint">${evs.length ? d.tblEvHint : ''}</div></div>`;
 }
 document.getElementById('events-overview-wrap').addEventListener('click', e=>{
   const el = e.target.closest('.ev-ov-item');
-  if(!el || !el.dataset.area) return;
-  openDetail(el.dataset.area);
-  document.querySelector('[data-tab="ereignisse"]').click(); // straight to that area's events
+  if(!el || !el.dataset.id) return;
+  evEditOpen(el.dataset.id); // 2.31.0: change the event right here
 });
 
 /* ================= Achieved goals table ================= */
@@ -7759,7 +7772,6 @@ function openDetail(area){
   renderPeriods();
   renderHistory();
   renderGoals();
-  resetEventForm(); setEventFormOpen(false);
   renderEvents();
   document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('active'));
   document.querySelector('[data-tab="uebersicht"]').classList.add('active');
@@ -7814,7 +7826,6 @@ document.getElementById('update-value-btn').onclick = ()=>{
 };
 
 /* ---- Goals ---- */
-let goalSlotCount = 0; // how many empty "new goal" rows are currently shown
 function renderGoals(){
   const d = t();
   const list = document.getElementById('goals-list');
@@ -7825,9 +7836,7 @@ function renderGoals(){
   list.innerHTML = active.map(g=>`
     <div class="goal-item">
       <div class="row1">
-        <label class="goal-check-box"><input type="checkbox" aria-label="${escapeHtml(d.goalDoneAria.replace('{t}', g.title))}" onchange="completeGoal('${g.id}')"></label>
-        <button class="goal-title-btn title" onclick="goalEditOpen(currentDetailArea, '${g.id}')" title="${d.goalEditTitle}">${g.priority}. ${escapeHtml(g.title)}</button>
-        <button class="icon-del" title="${d.delete}" aria-label="${d.delete}" onclick="deleteGoal('${g.id}')">✕</button>
+        <div class="title">${g.priority}. ${escapeHtml(g.title)}</div>
       </div>
       ${g.dueDate? `<div class="meta">🗓 ${g.dueDate}</div>`:''}
       ${g.grund? `<div class="meta">💡 ${escapeHtml(g.grund)}</div>`:''}
@@ -7837,106 +7846,21 @@ function renderGoals(){
       const achievedDate = g.achievedAt ? new Date(g.achievedAt).toLocaleDateString(state.settings.lang==='de'?'de-DE':'en-US',{day:'2-digit',month:'short',year:'numeric'}) : '';
       return `<div class="goal-item" style="opacity:.85;">
         <div class="row1">
-          <button class="goal-title-btn title" onclick="goalEditOpen(currentDetailArea, '${g.id}')" title="${d.goalEditTitle}">✓ ${escapeHtml(g.title)}</button>
-          <button class="icon-del" title="${d.delete}" aria-label="${d.delete}" onclick="deleteGoal('${g.id}')">✕</button>
+          <div class="title">✓ ${escapeHtml(g.title)}</div>
         </div>
         ${achievedDate? `<div class="meta">🏆 ${d.achievedOn} ${achievedDate}</div>`:''}
         ${g.grund? `<div class="meta">💡 ${escapeHtml(g.grund)}</div>`:''}
         ${g.massnahmen? `<div class="meta">🛠 ${escapeHtml(g.massnahmen)}</div>`:''}
       </div>`;
     }).join('') : `<div class="note">${d.noAchievedGoals}</div>`;
-  goalSlotCount = Math.min(3, Math.max(0, 5-active.length));
-  renderGoalForm();
+  if(!active.length) list.innerHTML = `<div class="note">${escapeHtml(d.noAreaGoals)}</div>`;
 }
-let goalFormArea = null; // which area's DOM values renderGoalForm() is currently allowed to carry forward
-function renderGoalForm(){
-  const d = t();
-  const goals = state.ziele[currentDetailArea] || [];
-  const activeCount = goals.filter(g=>g.status==='aktiv').length;
-  const remaining = 5 - activeCount;
-  const block = document.getElementById('goal-form-block');
-  const note = document.getElementById('goal-max-note');
-  if(remaining<=0){
-    block.style.display='none';
-    note.style.display='block';
-    return;
-  }
-  block.style.display='block';
-  note.style.display='none';
-  goalSlotCount = Math.min(Math.max(goalSlotCount,1), remaining);
-  const wrap = document.getElementById('goal-slots');
-  // keep whatever the user already typed in existing slots — but only if this render is still
-  // for the same area's form as last time (e.g. clicking "+ Weiteres Ziel"); otherwise a switch to
-  // a different area, or a just-completed save, would leak that leftover text into a fresh form
-  const sameContext = (goalFormArea === currentDetailArea);
-  const prevTitles = sameContext ? Array.from(wrap.querySelectorAll('[data-role="title"]')).map(el=>el.value) : [];
-  const prevDates = sameContext ? Array.from(wrap.querySelectorAll('[data-role="date"]')).map(el=>el.value) : [];
-  const prevGrund = sameContext ? Array.from(wrap.querySelectorAll('[data-role="grund"]')).map(el=>el.value) : [];
-  const prevMassnahmen = sameContext ? Array.from(wrap.querySelectorAll('[data-role="massnahmen"]')).map(el=>el.value) : [];
-  let html = '';
-  for(let i=0;i<goalSlotCount;i++){
-    html += `<div class="goal-slot">
-      <span class="goal-slot-label">${d.goalLabel} ${activeCount+i+1}</span>
-      <input class="small-input" placeholder="${d.goalTitlePh}" data-role="title" value="${escapeHtml(prevTitles[i]||'')}">
-      <input class="small-input" placeholder="${d.goalReasonPh}" data-role="grund" value="${escapeHtml(prevGrund[i]||'')}">
-      <input class="small-input" placeholder="${d.goalMeasuresPh}" data-role="massnahmen" value="${escapeHtml(prevMassnahmen[i]||'')}">
-      <span class="goal-slot-label" style="margin-top:6px;">${d.goalDueLabel}</span>
-      <input class="small-input" type="date" data-role="date" value="${prevDates[i]||''}">
-    </div>`;
-  }
-  wrap.innerHTML = html;
-  goalFormArea = currentDetailArea; // this freshly-rendered form now belongs to the current area
-  document.getElementById('goal-add-slot-btn').style.display = goalSlotCount < remaining ? 'block' : 'none';
+// 2.31.0: from the area window to the goals page, where goals and events are added and changed
+function detailToGoals(events){
+  closeModal('detail-modal');
+  document.getElementById('goals-btn').click();
+  if(events) setTimeout(()=>{ const el = document.getElementById('events-overview-wrap'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 120);
 }
-document.getElementById('goal-add-slot-btn').onclick = ()=>{
-  goalSlotCount++;
-  renderGoalForm();
-};
-document.getElementById('goal-save-btn').onclick = ()=>{
-  const goals = state.ziele[currentDetailArea];
-  let activeCount = goals.filter(g=>g.status==='aktiv').length;
-  const slots = document.querySelectorAll('#goal-slots .goal-slot');
-  let added = false;
-  slots.forEach(slot=>{
-    const title = slot.querySelector('[data-role="title"]').value.trim();
-    if(!title || activeCount>=5) return;
-    const due = slot.querySelector('[data-role="date"]').value;
-    const grund = slot.querySelector('[data-role="grund"]').value.trim();
-    const massnahmen = slot.querySelector('[data-role="massnahmen"]').value.trim();
-    goals.push({ id:'g'+Date.now()+Math.random().toString(36).slice(2,6), title, priority:activeCount+1, progress:0, dueDate:due||null, grund:grund||null, massnahmen:massnahmen||null, status:'aktiv' });
-    activeCount++;
-    added = true;
-  });
-  if(added) saveState();
-  goalSlotCount = 0;
-  goalFormArea = null; // force a genuinely empty form next render, not the just-submitted text
-  renderGoals();
-};
-function completeGoal(id){
-  const goals = state.ziele[currentDetailArea];
-  const g = goals.find(x=>x.id===id);
-  if(!g) return;
-  g.status='erreicht';
-  g.achievedAt = Date.now();
-  const active = goals.filter(x=>x.status==='aktiv').sort((a,b)=>a.priority-b.priority);
-  active.forEach((x,idx)=>x.priority=idx+1);
-  saveState();
-  renderGoals();
-}
-async function deleteGoal(id){
-  const goals = state.ziele[currentDetailArea];
-  const idx = goals.findIndex(x=>x.id===id);
-  if(idx<0) return;
-  if(!(await uiConfirm(t().goalDeleteConfirm.replace('{t}', goals[idx].title)))) return; // 1.99.0: never gone by one tap
-  if(goals.findIndex(x=>x.id===id) !== idx) return;
-  goals.splice(idx,1);
-  delMark('z', id);
-  const active = goals.filter(x=>x.status==='aktiv').sort((a,b)=>a.priority-b.priority);
-  active.forEach((x,i)=>x.priority=i+1);
-  saveState();
-  renderGoals();
-}
-
 /* ---- 1.99.0: one form to add or change a goal. Opened from "Add goal" on the goals page (the area is chosen in the form),
    from any goal cell of the tables, and from the titles in the area window. A goal can move to another area, its dates can be
    changed, it can be marked as achieved or made active again. At most 5 active goals per area: the form says so instead of
@@ -8294,15 +8218,13 @@ function renderEvents(){
     <div class="event-item">
       <div class="row1">
         <div class="title" style="font-weight:600;font-size:var(--fs-text);">${escapeHtml(e.title)}</div>
-        <button class="icon-del" title="${d0.delete}" onclick="deleteEvent('${e.id}')">✕</button>
       </div>
       <div class="meta">${e.date||''}</div>
       <div class="event-impact">
         ${e.posImpact>0? `<span class="impact-pos">+${e.posImpact} · ${escapeHtml(e.posReason||'')}</span>`:''}
         ${e.negImpact>0? `<span class="impact-neg">-${e.negImpact} · ${escapeHtml(e.negReason||'')}</span>`:''}
       </div>
-    </div>`).join('');
-  renderEventTags();
+    </div>`).join('') || `<div class="note">${escapeHtml(d0.tblEvNone)}</div>`;
 }
 // area tags of the (possibly open) form; the selection lives in selectedEvBereiche and is
 // only reset by resetEventForm(), so e.g. deleting an event doesn't wipe a half-filled form
@@ -8312,60 +8234,75 @@ function renderEventTags(){
   tagWrap.innerHTML = AREAS.map(a=>`<span class="tag-opt ${selectedEvBereiche.includes(a)?'on':''}" data-a="${a}">${d.bereiche[a]}</span>`).join('');
   tagWrap.querySelectorAll('.tag-opt').forEach(el=>{
     el.onclick = ()=>{
+      tagWrap.classList.remove('invalid');
       const a = el.dataset.a;
       if(selectedEvBereiche.includes(a)){ selectedEvBereiche = selectedEvBereiche.filter(x=>x!==a); el.classList.remove('on'); }
       else{ selectedEvBereiche.push(a); el.classList.add('on'); }
     };
   });
 }
+let evEditId = null; // 2.31.0: null = a new event, otherwise the id of the event being changed
 function resetEventForm(){
   ['ev-title','ev-date','ev-pos-reason','ev-neg-reason'].forEach(id=>{ const el=document.getElementById(id); el.value=''; el.classList.remove('invalid'); });
   document.getElementById('ev-pos').value=0; document.getElementById('ev-neg').value=0;
   document.getElementById('ev-pos-val').textContent='0'; document.getElementById('ev-neg-val').textContent='0';
-  selectedEvBereiche = [currentDetailArea];
+  document.getElementById('ev-bereiche').classList.remove('invalid');
+  selectedEvBereiche = [];
   renderEventTags();
 }
-// the "+ Neues Ereignis" button and the form are a pair: exactly one of them is visible at a time,
-// so after saving or cancelling the button is always available again (in every area)
-function setEventFormOpen(open){
-  document.getElementById('event-form').style.display = open ? 'block' : 'none';
-  document.getElementById('event-add-toggle').style.display = open ? 'none' : 'block';
-}
-function closeEventForm(){ resetEventForm(); setEventFormOpen(false); }
-document.getElementById('event-add-toggle').onclick = ()=>{
+function evEditOpen(id){
+  const d = t(), e = id ? (state.ereignisse || []).find(x=>x.id === id) : null;
+  evEditId = e ? e.id : null;
   resetEventForm();
-  setEventFormOpen(true);
-  document.getElementById('ev-title').focus();
-};
+  if(e){
+    document.getElementById('ev-title').value = e.title || '';
+    document.getElementById('ev-date').value = e.date || '';
+    document.getElementById('ev-pos').value = e.posImpact || 0; document.getElementById('ev-pos-val').textContent = e.posImpact || 0;
+    document.getElementById('ev-neg').value = e.negImpact || 0; document.getElementById('ev-neg-val').textContent = e.negImpact || 0;
+    document.getElementById('ev-pos-reason').value = e.posReason || '';
+    document.getElementById('ev-neg-reason').value = e.negReason || '';
+    selectedEvBereiche = [...(e.bereiche || [])];
+    renderEventTags();
+  }
+  document.getElementById('ev-edit-title').textContent = e ? d.evEditTitle : d.evNewTitle;
+  document.getElementById('ev-save-more-btn').style.display = e ? 'none' : '';
+  document.getElementById('ev-del-btn').style.display = e ? '' : 'none';
+  openModal('event-edit-modal');
+}
 document.getElementById('ev-title').addEventListener('input', e=>e.target.classList.remove('invalid'));
 function addEvent(addAnother){
   const titleEl = document.getElementById('ev-title');
   const title = titleEl.value.trim();
   if(!title){ titleEl.classList.add('invalid'); titleEl.focus(); return; } // visible hint instead of silently doing nothing
-  if(!selectedEvBereiche.length){ selectedEvBereiche = [currentDetailArea]; }
-  const ev = {
-    id:'e'+Date.now()+Math.random().toString(36).slice(2,6), title,
+  const tags = document.getElementById('ev-bereiche');
+  if(!selectedEvBereiche.length){ tags.classList.add('invalid'); return; } // the hint shows right under the areas, no extra window
+  const vals = {
+    title,
     date: document.getElementById('ev-date').value || new Date().toISOString().slice(0,10),
-    bereiche: [...selectedEvBereiche],
+    bereiche: AREAS.filter(a=>selectedEvBereiche.includes(a)),
     posImpact: parseInt(document.getElementById('ev-pos').value,10)||0,
     posReason: document.getElementById('ev-pos-reason').value.trim(),
     negImpact: parseInt(document.getElementById('ev-neg').value,10)||0,
     negReason: document.getElementById('ev-neg-reason').value.trim(),
   };
-  state.ereignisse.push(ev);
+  const old = evEditId ? state.ereignisse.find(x=>x.id === evEditId) : null;
+  if(old) Object.assign(old, vals);
+  else state.ereignisse.push(Object.assign({ id:'e'+Date.now()+Math.random().toString(36).slice(2,6) }, vals));
   saveState();
-  resetEventForm();
-  if(addAnother){ setEventFormOpen(true); titleEl.focus(); }   // keep the form open for the next one
-  else{ setEventFormOpen(false); }
-  renderEvents();
+  if(addAnother && !old){ evEditId = null; resetEventForm(); titleEl.focus(); } // keep the window open for the next one
+  else closeModal('event-edit-modal');
+  if(document.getElementById('detail-modal').classList.contains('open')) renderEvents();
 }
-function deleteEvent(id){
-  const idx = state.ereignisse.findIndex(e=>e.id===id);
-  if(idx<0) return;
+async function deleteEvent(id){
+  const e = (state.ereignisse || []).find(x=>x.id === id);
+  if(!e) return;
+  if(!(await uiConfirm(t().evDeleteConfirm.replace('{t}', e.title)))) return; // never gone by one tap
+  const idx = state.ereignisse.findIndex(x=>x.id === id);
+  if(idx < 0) return;
   state.ereignisse.splice(idx,1);
   delMark('e', id);
   saveState();
-  renderEvents();
+  closeModal('event-edit-modal');
 }
 document.getElementById('ev-pos').addEventListener('input', e=>{ document.getElementById('ev-pos-val').textContent = e.target.value; });
 document.getElementById('ev-neg').addEventListener('input', e=>{ document.getElementById('ev-neg-val').textContent = e.target.value; });
