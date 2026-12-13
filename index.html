@@ -1072,8 +1072,8 @@ html.theme-retreat .habit-paper{ background:#fdf7ec; box-shadow:inset 0 0 0 2px 
 .shelf-boot{ left:44%; bottom:-3%; height:12%; z-index:4; }
 .shelf-tree{ left:-4%; bottom:-2%; height:52%; z-index:1; }
 /* 2.29.0: the little table with the Advent wreath, left beside the bookcase (the table itself about 31 % of the shelf, like the Lady's rose table) */
-.shelf-unit > .shelf-advent-table{ position:absolute; left:0; bottom:-4%; height:29.8%; width:auto; transform:translateX(-104%); z-index:3; pointer-events:none; filter:drop-shadow(0 8px 10px rgba(0,0,0,0.4)); }
-.shelf-unit > .shelf-advent-table.mw{ height:32.3%; } /* 2.29.1: both 30 % smaller, scaled evenly; the folded-paper picture has more room above the table (flames, sparkles) */
+.shelf-unit > .shelf-advent-table{ position:absolute; left:0; bottom:-1%; height:28.6%; width:auto; transform:translateX(-135%); z-index:3; pointer-events:none; filter:drop-shadow(0 8px 10px rgba(0,0,0,0.4)); }
+.shelf-unit > .shelf-advent-table.mw{ height:31%; } /* 2.29.1: both 30 % smaller, scaled evenly; the folded-paper picture has more room above the table (flames, sparkles) */
 .shelf-wrap{ position:relative; }
 /* A Mystery World with the slim paper bookcase (1.83.0): sized by height like the walnut one; the animals and the decoration
    were placed on the old square picture – here the same places, measured on the bookcase itself */
@@ -1274,7 +1274,6 @@ body.swipe-prev .page-modal.open > .modal, body.swipe-prev .tb-overlay.open, bod
 #wheel-compare-modal .modal{ min-height:calc(100% - 56px - var(--safe-t)); overflow-y:auto !important; }
 .compare-text{ margin:4px 22px 26px; color:#f3ead6; line-height:1.55; }
 .compare-text p{ margin:0 0 10px; }
-.eval-close{ margin-left:auto; }
 
 /* ================= Achtsamkeit 2.0 (since 1.38.0) ================= */
 .medi-top{ background:linear-gradient(135deg, var(--ew-uv-navy) 0%, var(--ew-uv-navy-2) 45%, var(--ew-uv-violet) 100%); border-radius:18px; padding:16px 16px 14px; margin-bottom:14px; }
@@ -2442,7 +2441,9 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 </div>
 
 <div id="joy-deep-wrap"></div>
-<div class="home-new" id="home-new-wrap"><button class="primary-btn" id="new-bewertung-btn">Neues Lebensrad erstellen</button></div>
+<div class="home-new" id="home-new-wrap"><button class="primary-btn" id="new-bewertung-btn" onclick="openEvalModal()">Neues Lebensrad erstellen</button></div>
+<!-- 2.30.0: the form for a new wheel only opens from the button above (it used to stand open at the bottom of the page all the time) -->
+<div class="home-areas" id="home-areas"></div>
 <!-- 1.97.1 (wish of the user): a big button under the wheel, above the earlier wheels, to the goals page -->
 <div class="home-new" id="home-goals-wrap">
   <!-- 25.10.2026 (wish of the user): the wheel goes into the diary from here, like a trophy (no longer from the diary's tools) -->
@@ -2459,7 +2460,6 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
     </div>
 </div>
 <!-- 2.13.0 (wish of the user): the five areas live on the wheel page – at the top for the very first wheel, later below the earlier wheels -->
-<div class="home-areas" id="home-areas"></div>
 <div class="legal-links" id="legal-links"></div>
 <div class="app-footer" id="app-version"></div>
 <button class="icon-btn account-btn" id="acct-float" aria-label="Konto"><img class="gold-user" src="img/icons/ico-user.webp" alt=""></button>
@@ -2698,20 +2698,6 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
   </div>
 </div>
 
-<!-- Bewertung Modal -->
-<div class="modal-backdrop page-modal" id="eval-modal">
-  <div class="modal">
-    <div class="modal-top">
-      <h2 class="modal-title" id="t-eval-title">Neue Bewertung</h2>
-      <button class="icon-btn eval-close" id="eval-close-btn" onclick="closeModal('eval-modal')" aria-label="Schließen"><img class="gold-x" src="img/icons/ico-close.webp" alt="✕"></button>
-    </div>
-    <p class="modal-sub" id="t-eval-sub">Wie schätzt du deine fünf Lebensbereiche gerade ein? Es gibt keine falschen Werte.</p>
-    <div id="eval-sliders"></div>
-    <button class="primary-btn" style="width:100%;padding:13px;margin-top:6px;" id="save-eval-btn">Speichern</button>
-    <button class="ghost-btn" style="width:100%;margin-top:10px;" id="eval-restore-btn">⬆ Backup wiederherstellen</button>
-  </div>
-</div>
-
 <!-- Spiritualität: a place to collect meditations and links that are good for you -->
 <div class="modal-backdrop" id="sync-modal">
   <div class="modal">
@@ -2926,7 +2912,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.29.1';
+const APP_VERSION = '2.30.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -5948,7 +5934,6 @@ async function importBackupFile(file){
     delReviveAll(state);
     saveState();
     shrinkStoredImages();
-    closeModal('eval-modal');
     applyTheme(); applyLang();
     renderPanels(); renderScene(false);
     const a = r.added, de = state.settings.lang==='de';
@@ -5967,7 +5952,6 @@ async function importBackupFile(file){
   delReviveAll(state);
   saveState();
   shrinkStoredImages(); // an old backup may still contain oversized photos
-  closeModal('eval-modal'); // in case the first-run creation menu is open behind this
   applyTheme(); applyLang();
   renderPanels(); renderScene(false);
   await uiNotice(t().importSuccess);
@@ -6398,9 +6382,6 @@ function applyLang(){
   document.getElementById('decor-off-btn').classList.toggle('active', !decorOn());
   document.getElementById('t-export-label').textContent = d.exportBackup;
   document.getElementById('t-import-label').textContent = d.importBackup;
-  document.getElementById('t-eval-title').textContent = d.evalTitle;
-  document.getElementById('t-eval-sub').textContent = d.evalSub;
-  document.getElementById('save-eval-btn').textContent = d.save;
   document.getElementById('lang-de-btn').classList.toggle('active', state.settings.lang === 'de');
   document.getElementById('lang-en-btn').classList.toggle('active', state.settings.lang === 'en');
   document.querySelector('[data-tab="uebersicht"]').textContent = d.uebersicht;
@@ -6447,7 +6428,6 @@ function applyLang(){
   document.getElementById('medi-attach-hint').textContent = d.mediAttachLimit;
   document.getElementById('medi-staged-remove').title = d.mediRemoveFile;
   if(document.getElementById('medi-modal').classList.contains('open')) renderMeditationen();
-  document.getElementById('eval-restore-btn').textContent = d.restoreFromBackup;
   if(document.getElementById('storage-warning').style.display!=='none') showStorageWarning(storageWarnKind);
   if(document.getElementById('tb-overlay').classList.contains('open')) tbRender();
   renderPanels(); renderScene();
@@ -6730,22 +6710,6 @@ document.querySelectorAll('.modal-backdrop').forEach(m=>{
     downOnBackdrop = false;
   });
 });
-
-/* ================= Bewertung modal ================= */
-// (1.76.0) the old assessment window: replaced by the Bereiche page (see openEvalModal there)
-document.getElementById('save-eval-btn').onclick = ()=>{
-  const ts = Date.now(); // shared across all five areas so they form one Lebensrad snapshot
-  AREAS.forEach(a=>{
-    const v = parseInt(document.getElementById('sl-'+a).value,10);
-    addBewertung(a, v, ts);
-  });
-  saveState();
-  closeModal('eval-modal');
-  // if an intro animation happens to already be running, skip the replay and update instantly instead —
-  // the save must always be visible right away, never silently dropped behind a busy animation
-  renderScene(!animRunning);
-  renderPanels();
-};
 
 /* ================= Panels (below scene) ================= */
 /* ================= Goals overview table ================= */
@@ -7191,7 +7155,7 @@ function renderWheelHistory(){
   wheelSnapshotsCache = getWheelSnapshots();
   document.getElementById('wheel-hist-home').style.display = isFirstRun() ? 'none' : '';
   document.getElementById('home-goals-wrap').style.display = isFirstRun() ? 'none' : '';
-  document.getElementById('home-new-wrap').style.display = 'none'; // since 1.76.0 wheels are made on the Bereiche page
+  document.getElementById('home-new-wrap').style.display = isFirstRun() || areasStarted ? 'none' : ''; // 2.30.0: one button, the form opens below it
   compareSelection = compareSelection.filter(i=>i < wheelSnapshotsCache.length);
   if(!wheelSnapshotsCache.length){ pinned.innerHTML=''; list.innerHTML = `<div class="note">${d.noWheelHist}</div>`; return; }
   const cardHtml = (s, idx)=>{
@@ -7224,7 +7188,6 @@ document.getElementById('import-file-input').addEventListener('change', e=>{
   if(file) importBackupFile(file);
   e.target.value = ''; // allow re-selecting the same file later
 });
-document.getElementById('eval-restore-btn').onclick = ()=>{ document.getElementById('import-file-input').click(); };
 document.getElementById('goals-btn').onclick = ()=>{ renderPanels(); openModal('goals-page'); };
 
 /* ================= Lebensbereiche: the five areas explained, and how the wheel works ================= */
@@ -7232,7 +7195,7 @@ const AREAS_SEEN_KEY = 'ewolfe_areas_seen_v1';
 /* ---- Bereiche (since 1.76.0): here the wheel is made. Every area opens with a short text and a few questions to think
    about, then two sliders: how it is now (violet) and how you wish it to be (gold). A small wheel at the top grows along.
    "Save" adds one new wheel (with wish) – the old wheels and comparing stay. ---- */
-let areasDraft = null, areasOpenA = AREAS[0], areasTouched = false; // 2.13.0: once there is a wheel the areas start closed (renderAreasPage)
+let areasDraft = null, areasOpenA = AREAS[0], areasTouched = false, areasStarted = false; // 2.30.0: areasStarted = the form for a new wheel is open // 2.13.0: once there is a wheel the areas start closed (renderAreasPage)
 function areasDraftInit(){
   if(areasDraft) return;
   areasDraft = { ist:{}, wish:{}, joy:null };
@@ -7257,6 +7220,8 @@ function areasWheelSvg(){
 function renderAreasPage(){
   const d = t(), first = isFirstRun();
   if(!first && !areasTouched) areasOpenA = null;
+  const nw = document.getElementById('home-new-wrap'); if(nw) nw.style.display = first || areasStarted ? 'none' : '';
+  if(!first && !areasStarted){ const h = document.getElementById('home-areas'); if(h) h.innerHTML = ''; document.documentElement.classList.remove('first-wheel'); return; }
   areasDraftInit();
   const card = a=>{
     const open = a === areasOpenA, ist = areasDraft.ist[a], wish = areasDraft.wish[a], joy = a === 'freude';
@@ -7289,6 +7254,7 @@ function renderAreasPage(){
     <div class="areas-wheel-wrap" id="areas-wheel">${areasWheelSvg()}</div>
     ${AREAS.map(card).join('')}
     <button class="primary-btn areas-cta" onclick="areasSave()">${first ? d.areasSaveFirst : d.areasSave}</button>
+    ${first ? '' : `<button class="ghost-btn areas-restore" onclick="areasCancel()">${d.dialogCancel}</button>`}
     ${first ? `<button class="ghost-btn areas-restore" onclick="document.getElementById('import-file-input').click()">${d.restoreFromBackup}</button>` : ''}`;
 }
 // Freude on the Bereiche page (1.85.0): five suns to tap instead of sliders, and what the wheel leads us to expect
@@ -7311,6 +7277,12 @@ function areasJoy(el){
   const o = document.getElementById('ajoy'); if(o) o.textContent = v + ' %';
   const s = document.getElementById('asum-freude'); if(s) s.textContent = v + ' %';
 }
+// 2.30.0: close the form again without saving
+function areasCancel(){
+  areasDraft = null; areasOpenA = null; areasTouched = false; areasStarted = false;
+  renderAreasPage();
+  const w = document.getElementById('home-new-wrap'); if(w) w.scrollIntoView({ behavior:'smooth', block:'center' });
+}
 function areasToggle(a){
   areasTouched = true;
   areasOpenA = areasOpenA === a ? null : a;
@@ -7331,7 +7303,7 @@ function areasSave(){
   const ts = Date.now(); // one shared time for all five areas: one wheel
   WHEEL_AREAS.forEach(a=>addBewertung(a, areasDraft.ist[a], ts, areasDraft.wish[a]));
   if(areasDraft.joy !== null) addBewertung('freude', areasDraft.joy, ts); // the joy felt (1.85.0), no wish
-  areasDraft = null; areasOpenA = null; areasTouched = false;
+  areasDraft = null; areasOpenA = null; areasTouched = false; areasStarted = false;
   try{ localStorage.setItem(WISH_ASKED_KEY, '1'); localStorage.setItem(JOY_ASKED_KEY, '1'); }catch(e){}
   saveState();
   navGo('home');
@@ -7340,8 +7312,8 @@ function areasSave(){
   window.scrollTo({ top:0, behavior:'smooth' }); // the new wheel at the top
 }
 // the old "new assessment" window is replaced by the Bereiche page; everything that opened it now opens Bereiche
-function openEvalModal(){
-  areasDraft = null; areasOpenA = AREAS[0]; areasTouched = true;
+function openEvalModal(area){
+  areasDraft = null; areasOpenA = AREAS.includes(area) ? area : AREAS[0]; areasTouched = true; areasStarted = true;
   navGo('home'); renderAreasPage();
   setTimeout(()=>{ const el = document.getElementById('home-areas'); if(el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 80);
 }
@@ -7838,7 +7810,7 @@ function renderHistory(){
 }
 document.getElementById('update-value-btn').onclick = ()=>{
   closeModal('detail-modal');
-  openEvalModal();
+  openEvalModal(currentDetailArea); // 2.30.0: the same form as under the wheel, opened at this area
 };
 
 /* ---- Goals ---- */
@@ -9754,7 +9726,6 @@ function tbCoverSettingsHtml(){
 ${CCA ? '' : `      <span class="tb-row-label">${d.diaryPaper}</span>
       <div class="tb-chip-row">${[['fancy', d.diaryPaperFancy], ['plain', d.diaryPaperPlain]].map(([k, l])=>`<button class="tb-chip-btn${(diary.paper === 'plain' ? 'plain' : 'fancy') === k ? ' active' : ''}" onclick="tbSetPaper('${k}')">${l}</button>`).join('')}</div>`}
       <button class="primary-btn tb-start-btn" onclick="tbCoverSettingsOpen=false; tbOpenFirstPage();">${ico('pencil')}${d.diaryStartWriting}</button>
-      ${state.tagebuch.jahre[tbYear] ? `<button class="tb-del-book" onclick="tbDeleteBook('${tbYear}')">${ico('trash')}${d.diaryDeleteBook}</button>` : ''}
     </div>`;
 }
 // delete a whole diary (since 1.69.0), only after asking; the deletion travels to the other devices
@@ -11134,7 +11105,7 @@ async function e2eUnlocked(){
   await syncNow();
   await e2eShowNewCode();
   await pkOffer();
-  if(sbSession && !maybeShowAreasIntro() && isFirstRun() && !document.getElementById('eval-modal').classList.contains('open')) openEvalModal();
+  if(sbSession && !maybeShowAreasIntro() && isFirstRun()) openEvalModal();
 }
 // recovery code lost: start over with a new key – the old data in the account is replaced by this device's (after a clear warning)
 async function e2eStartOver(){
@@ -11464,9 +11435,8 @@ function localIsPristine(){
 function syncEditorOpen(){
   // never swap the data out from under something the person is in the middle of editing
   if(document.getElementById('tb-overlay').classList.contains('open')) return true;
-  const pristine = localIsPristine();
   const viewOnly = ['sync-modal', 'goals-page', 'medi-modal', 'settings-modal', 'breath-modal', 'medi-player-modal', 'persona-page', 'persona-modal'];
-  return [...document.querySelectorAll('.modal-backdrop.open')].some(m=> !viewOnly.includes(m.id) && !(pristine && m.id === 'eval-modal'));
+  return [...document.querySelectorAll('.modal-backdrop.open')].some(m=> !viewOnly.includes(m.id));
 }
 function syncMerge(local, remote){
   // 1.99.0: of two versions of the same diary page or goal the newer one wins (change stamps, see syncResolve);
@@ -11492,7 +11462,6 @@ function syncApplyState(newState){
     delApply(newState);
     state = newState;
     saveState();
-    closeModal('eval-modal');
     applyTheme(); applyLang();
     renderPanels(); renderScene(false);
     if(document.getElementById('medi-modal').classList.contains('open')) renderMeditationen();
@@ -11919,7 +11888,7 @@ async function syncDoAuth(mode){
     await e2eShowNewCode();
     await pkOffer();
     // a brand-new person (nothing in the account either) goes on to create their first Lebensrad
-    if(wasGate && sbSession && !maybeShowAreasIntro() && isFirstRun() && !document.getElementById('eval-modal').classList.contains('open')) openEvalModal();
+    if(wasGate && sbSession && !maybeShowAreasIntro() && isFirstRun()) openEvalModal();
   }catch(e){
     setMsg(syncErrText(e), 'err');
   }finally{
@@ -11969,7 +11938,7 @@ async function syncSaveNewPassword(){
   await syncNow();
   await e2eShowNewCode();
   await pkOffer();
-  if(sbSession && !maybeShowAreasIntro() && isFirstRun() && !document.getElementById('eval-modal').classList.contains('open')) openEvalModal();
+  if(sbSession && !maybeShowAreasIntro() && isFirstRun()) openEvalModal();
 }
 function openSyncModal(){ renderSyncModal(); openModal('sync-modal'); }
 function renderSettingsSync(){
