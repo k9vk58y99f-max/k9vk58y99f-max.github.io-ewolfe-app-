@@ -55,6 +55,16 @@ returns timestamptz language sql stable security definer set search_path to '' a
   from auth.users u cross join public.billing_config c where u.id = p_user;
 $$;
 
+-- coachees: free while connected to a coach with a valid licence; afterwards 14 more days to decide (14.12.2026).
+-- Ended connection: ended_at + 14 days. Coach licence ran out: paid_until + 14 days grace of the coach + 14 days = + 28 days.
+create or replace function public.ew_coachee_until(p_user uuid)
+returns timestamptz language sql stable security definer set search_path to '' as $$
+  select max(case when l.active and c.user_id is not null then coalesce(c.paid_until + interval '28 days', 'infinity'::timestamptz)
+                  else coalesce(l.ended_at, l.created_at) + interval '14 days' end)
+  from public.coach_links l left join public.coaches c on c.user_id = l.coach_id
+  where l.client_id = p_user;
+$$;
+
 create or replace function public.ew_has_access(p_user uuid)
 returns boolean language sql stable security definer set search_path to '' as $$
   select
@@ -63,7 +73,7 @@ returns boolean language sql stable security definer set search_path to '' as $$
     or exists (select 1 from public.billing_free f where f.user_id = p_user)
     -- the coach test (promised free): coaches with a valid licence, and their clients while they are connected
     or public.ew_coach_ok(p_user)
-    or exists (select 1 from public.coach_links l where l.client_id = p_user and l.active and public.ew_coach_ok(l.coach_id))
+    or coalesce(public.ew_coachee_until(p_user) > now(), false)
     or exists (select 1 from public.subscriptions s, public.billing_config c
                where s.user_id = p_user and s.paid_until is not null
                  and s.paid_until + make_interval(days => c.grace_days) > now())
@@ -96,6 +106,7 @@ begin
     'free', exists (select 1 from public.billing_free f where f.user_id = uid),
     'coach', public.ew_coach_ok(uid),
     'coachee', exists (select 1 from public.coach_links l where l.client_id = uid and l.active and public.ew_coach_ok(l.coach_id)),
+    'coachee_until', (select case when isfinite(x) then x end from (select public.ew_coachee_until(uid) x) q), -- end of the free time as a coachee (null: none or unlimited)
     'trial_end', public.ew_trial_end(uid),
     'trial_days', c.trial_days,
     'status', coalesce(s.status, 'none'),
@@ -138,4 +149,4 @@ end;
 $$;
 revoke execute on function public.admin_billing_free(text, boolean, text), public.admin_billing_list(), public.admin_billing_switch(boolean) from anon;
 grant execute on function public.admin_billing_free(text, boolean, text), public.admin_billing_list(), public.admin_billing_switch(boolean) to authenticated;
-revoke execute on function public.ew_has_access(uuid), public.ew_trial_end(uuid) from anon;
+revoke execute on function public.ew_has_access(uuid), public.ew_trial_end(uuid), public.ew_coachee_until(uuid) from anon;

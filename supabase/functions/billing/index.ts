@@ -86,7 +86,9 @@ async function checkout(u: { id: string; email: string; token: string }) {
   const founder = st.founder_left > 0;
   const app = env('APP_URL');
   // paying during the test time loses no day: the paid year starts when the test time ends (Stripe needs at least 48 h for that)
-  const trialEnd = st.trial_end ? Math.floor(new Date(st.trial_end).getTime() / 1000) : 0;
+  // the same for the 14 days a former coachee still has (coachee_until); Stripe allows a trial of at most 730 days
+  const sec = (ts?: string | null) => ts ? Math.floor(new Date(ts).getTime() / 1000) : 0;
+  const trialEnd = Math.min(Math.max(sec(st.trial_end), sec(st.coachee_until)), Math.floor(Date.now() / 1000) + 700 * 86400);
   const useTrial = trialEnd > Math.floor(Date.now() / 1000) + 2 * 86400;
   const s = await stripe('POST', 'checkout/sessions', {
     mode: 'subscription',

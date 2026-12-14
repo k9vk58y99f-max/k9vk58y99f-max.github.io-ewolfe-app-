@@ -1396,6 +1396,13 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
       Nur ansehen), Sync bei 42501: „Speichern pausiert“ ohne Wiederholungsschleife, „Verträge hier kündigen“ (§ 312k) → Stripe-Kundenportal, Konto löschen erst nach Kündigung. Ohne Migration (RPC fehlt) zeigt die App nichts.
     - Test `eWolfe-Skripte/Mitgliedschaft/t2340-mitgliedschaft.py` (29 Prüfungen, Chromium + WebKit). Anleitung für den Vertragstag: `Ausgang/Bezahlung mit Stripe (14.12.2026)/Anleitung – Mitgliedschaft einschalten.md`.
     - Offen (rechtlich): Verlängerung nach dem ersten Jahr (§ 309 Nr. 9 BGB), Stripe-Knopf „Abonnieren“ als Button-Lösung, Kündigungsknopf ohne Anmeldung.
+- **2.34.1 (14.12.2026) Ehemalige Coachees: 14 Tage Übergang** (Grundregel der Nutzerin: Coachees immer kostenlos über den Coach, alle anderen zahlen, nach dem Coaching zahlt man selbst).
+    - Migration `20261214_billing.sql` (noch nicht eingespielt): `ew_coachee_until(user)` = Ende der freien Zeit als Coachee – beendete Verbindung `ended_at + 14 Tage`,
+      Lizenz des Coaches abgelaufen `paid_until + 28 Tage` (14 Schonfrist des Coaches + 14 Übergang), laufend ohne Ablauf unendlich. `ew_has_access` nutzt das statt
+      „aktive Verbindung“, `billing_status` liefert `coachee_until`. Per SQL mit Rücknahme getestet (8 Fälle). Funktion `billing`: Bezahlbeginn bei Stripe erst nach `coachee_until`.
+    - App: `billFreeEnd`, `billCoachingEnded`, Hinweis `billingCoachingEndedMaybe` einmal je Ende (`ewolfe_coaching_end_seen`), Text `billStCoachingEnded` in den Einstellungen.
+      Test `Mitgliedschaft/t2341-coaching-ende.py`.
+    - Coach-Test-Codes vom 14.12.: `CA75H-URPV`, `CV74V-TZCJ` (je 10 Plätze, 1 Monat ab Einlösen + 14 Tage Schonfrist, einlösbar bis 13.01.2027); Anleitungen in `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 

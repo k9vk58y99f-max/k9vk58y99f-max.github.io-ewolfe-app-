@@ -2929,7 +2929,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.34.0';
+const APP_VERSION = '2.34.1';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -13493,7 +13493,9 @@ let billing = null, billingLoadedAt = 0, billingLockShown = false;
 const billMoney = c=>{ c = +c || 0; return (c / 100).toLocaleString(state.settings.lang === 'en' ? 'en-GB' : 'de-DE', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits:2 }) + ' €'; };
 const billDate = ts=>ts ? new Date(ts).toLocaleDateString(state.settings.lang === 'en' ? 'en-GB' : 'de-DE', { day:'numeric', month:'long', year:'numeric' }) : '';
 const billPaid = b=>!!(b && b.paid_until && new Date(b.paid_until) > new Date() && ['active', 'trialing', 'past_due'].includes(b.status));
-const billTrialLeft = b=>b && b.trial_end ? Math.ceil((new Date(b.trial_end) - Date.now()) / 86400e3) : 0;
+const billFreeEnd = b=>{ if(!b) return null; const a = b.trial_end ? new Date(b.trial_end) : null, c = b.coachee_until ? new Date(b.coachee_until) : null; return a && c ? (c > a ? c : a) : (a || c); }; // test time or the 14 days after a coaching
+const billTrialLeft = b=>{ const e = billFreeEnd(b); return e ? Math.ceil((e - Date.now()) / 86400e3) : 0; };
+const billCoachingEnded = b=>!!(b && !b.coachee && b.coachee_until && new Date(b.coachee_until) > new Date());
 const billOn = ()=>!!(billing && billing.enforce);
 async function billingLoad(force){
   if(!sbUid()) return null;
@@ -13504,7 +13506,20 @@ async function billingLoad(force){
   if(sm && sm.classList.contains('open')) renderSettingsBilling();
   return billing;
 }
-function billingAfterSync(){ billingLoad().then(()=>billingLockMaybe()); }
+function billingAfterSync(){ billingLoad().then(()=>billingLockMaybe()).then(()=>billingCoachingEndedMaybe()); }
+// a coaching has ended: say once that everything goes on for 14 days, and what comes then
+let billingEndShown = false;
+async function billingCoachingEndedMaybe(){
+  const b = billing;
+  if(!billOn() || !b || billingEndShown || !billCoachingEnded(b) || billPaid(b) || b.free || b.admin || b.coach) return;
+  const key = 'ewolfe_coaching_end_seen', mark = String(b.coachee_until).slice(0, 10);
+  try{ if(localStorage.getItem(key) === mark) return; }catch(e){}
+  billingEndShown = true;
+  await afterStartNews(()=>{});
+  try{ localStorage.setItem(key, mark); }catch(e){}
+  const d = t();
+  if((await uiDialog(d.billCoachingEnded.replace('{date}', billDate(b.coachee_until)), { confirm:true, okText:d.billBecome, cancelText:d.billLater })) === true) billingOrder();
+}
 async function billingCall(action){
   const tok = await sbAccessToken();
   const r = await fetch(BILLING_FN, { method:'POST', headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + tok, 'Content-Type':'application/json' }, body:JSON.stringify({ action }) });
@@ -13525,7 +13540,7 @@ async function billingOrder(){
   const founder = b.founder_left > 0, left = billTrialLeft(b);
   const price = billMoney(founder ? b.founder_cents : b.regular_cents);
   let msg = (founder ? d.billOrderFounder.replace('{n}', b.founder_left) : d.billOrderRegular).replace('{p}', price);
-  msg += '\n\n' + (left > 2 ? d.billStartLater.replace('{date}', billDate(b.trial_end)) : d.billStartNow);
+  msg += '\n\n' + (left > 2 ? d.billStartLater.replace('{date}', billDate(billFreeEnd(b))) : d.billStartNow);
   msg += '\n\n' + d.billRenew;
   const html = `<label class="coach-check settings-row"><input type="checkbox" id="bill-c1"><span>${d.billCheckTerms.replace('{terms}', `<a href="#" onclick="legalOpen('billterms');return false;">${d.legal_billterms}</a>`).replace('{wd}', `<a href="#" onclick="legalOpen('withdrawal');return false;">${d.legal_withdrawal}</a>`)}</span></label>
     <label class="coach-check settings-row"><input type="checkbox" id="bill-c2"><span>${escapeHtml(d.billCheckStart)}</span></label>
@@ -13592,6 +13607,7 @@ function billingStatusText(b){
   if(b.free) return d.billStFree;
   if(b.coach && !billPaid(b)) return d.billStCoach;
   if(b.coachee && !billPaid(b)) return d.billStCoachee;
+  if(billCoachingEnded(b) && !billPaid(b) && !(b.trial_end && new Date(b.trial_end) > new Date(b.coachee_until))) return d.billStCoachingEnded.replace('{date}', billDate(b.coachee_until));
   if(billPaid(b)){
     const kind = b.plan === 'founder' ? d.billFounder : d.billMember;
     if(b.status === 'past_due') return d.billStPastDue;
@@ -13653,6 +13669,9 @@ Object.assign(I18N.de, {
   billStAdmin:'Als Betreiberin hast du immer vollen Zugang.',
   billStCoach:'Als Coach im Test nutzt du eWolfe kostenlos.',
   billStCoachee:'Solange du mit deinem Coach verbunden bist, ist eWolfe für dich kostenlos. Endet das Coaching, kannst du Mitglied werden und alles behalten.',
+  billStCoachingEnded:'Dein Coaching ist beendet. Bis {date} nutzt du eWolfe weiter kostenlos. Danach brauchst du eine Mitgliedschaft, um Neues zu speichern.',
+  billCoachingEnded:'Dein Coaching ist beendet.\n\nBis {date} nutzt du eWolfe weiter wie gewohnt und kostenlos. So hast du zwei Wochen Zeit zu überlegen.\n\nDanach brauchst du eine Mitgliedschaft, um Neues zu speichern. Alles, was du bisher geschrieben hast, bleibt dir in jedem Fall: Du kannst es ansehen und als Backup sichern.',
+  billLater:'Später',
   billStTrial:'Kostenlose Testzeit bis {date} (noch {n} Tage).',
   billStOver:'Deine Testzeit ist vorbei. Deine Daten bleiben sicher; speichern kannst du wieder, sobald du Mitglied bist.',
   billStActive:'{kind} – bezahlt bis {date}. Die Mitgliedschaft verlängert sich automatisch.',
@@ -13697,6 +13716,9 @@ Object.assign(I18N.en, {
   billStAdmin:'As an operator you always have full access.',
   billStCoach:'As a coach in the test you use eWolfe for free.',
   billStCoachee:'As long as you are connected with your coach, eWolfe is free for you. When the coaching ends, you can become a member and keep everything.',
+  billStCoachingEnded:'Your coaching has ended. Until {date} you keep using eWolfe for free. After that you need a membership to save anything new.',
+  billCoachingEnded:'Your coaching has ended.\n\nUntil {date} you keep using eWolfe as usual and for free, so you have two weeks to think it over.\n\nAfter that you need a membership to save anything new. Everything you have written so far stays yours in any case: you can look at it and save a backup.',
+  billLater:'Later',
   billStTrial:'Free test time until {date} ({n} days left).',
   billStOver:'Your test time is over. Your data stays safe; you can save again as soon as you are a member.',
   billStActive:'{kind} – paid until {date}. The membership renews automatically.',
