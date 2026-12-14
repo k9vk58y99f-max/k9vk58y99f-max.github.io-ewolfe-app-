@@ -1494,6 +1494,7 @@ html.first-wheel :is(.scene-wrap, #joy-deep-wrap, #home-new-wrap, #home-goals-wr
 .home-areas > .modal-top{ margin-bottom:4px; }
 .persona-page-new{ margin-top:22px; display:flex; flex-direction:column; gap:10px; }
 .persona-page-new h3{ margin:0; }
+.persona-basis{ margin-top:18px; }
 #nav-persona-label{ letter-spacing:-0.03em; font-size:0.94em; overflow:visible; text-overflow:clip; } /* the longest label of the bar */
 .areas-wheel{ width:min(250px, 70vw); height:auto; display:block; }
 /* Freude (1.85.0): five suns to tap on the Bereiche page, the "look deeper" card under the wheel */
@@ -2929,7 +2930,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.34.3';
+const APP_VERSION = '2.35.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -12016,6 +12017,15 @@ de:{ title:'Persönlichkeitsrad', cardTitle:'Mein Persönlichkeitsrad', navLabel
   low:'eher niedrig', mid:'mittel', high:'eher hoch',
   howRead:'So liest du das Rad: Jeder Grundzug hat zwei Hälften – die zwei Felder seiner Farbe im Ring, die Zahl dazwischen ist sein Mittelwert. Je weiter ein Punkt nach außen reicht, desto mehr treffen die Aussagen dazu auf dich zu (0–100 %). Das ist kein Vergleich mit anderen Menschen und keine Bewertung – jede Ausprägung hat Stärken. Mach den Test etwa einmal im Jahr; Persönlichkeit verändert sich langsam.',
   disclaimer:'Kein psychologischer Test im klinischen Sinn und keine Diagnose. Fragen: Big Five Aspect Scales (DeYoung, Quilty & Peterson, 2007) aus dem International Personality Item Pool (gemeinfrei), deutsche Fassung eWolfe.',
+  repeatTitle:'Wiederholen',
+  repeatLater:'Den Test wiederholst du frühestens 18 Monate nach dem letzten Mal, also ab {date}. Persönlichkeit verändert sich langsam – erst dann lohnt ein neuer Blick. Ergebnisse miteinander vergleichen ist angedacht, aber noch nicht gebaut.',
+  basisTitle:'Worauf das Rad beruht', basisShort:'Big Five · zehn Teile · 100 frei nutzbare Aussagen',
+  basisText:[
+    ['Das Modell', 'Die „Big Five“: fünf Grundzüge der Persönlichkeit – Offenheit, Gewissenhaftigkeit, Extraversion, Verträglichkeit und emotionale Stabilität. Es ist das am gründlichsten erforschte Modell der Persönlichkeitspsychologie und wurde in vielen Ländern und Sprachen bestätigt.'],
+    ['Zehn Teile', 'Die Forscher Colin DeYoung, Lena Quilty und Jordan Peterson haben 2007 gezeigt, dass sich jeder Grundzug in zwei Hälften teilt, zum Beispiel Gewissenhaftigkeit in Fleiß und Ordnungsliebe. Daraus entstehen die zehn Felder deines Rads.'],
+    ['Die Fragen', 'Die 100 Aussagen der „Big Five Aspect Scales“ stammen aus dem International Personality Item Pool, einer frei nutzbaren Sammlung für Forschung und Praxis. Die deutsche Fassung ist von eWolfe.'],
+    ['Deine Antworten', 'Sechs Stufen, bewusst ohne Mitte. Die Prozentzahl zeigt, wie sehr die Aussagen zu einem Teil auf dich zutreffen – kein Vergleich mit anderen Menschen.'],
+    ['Was es nicht ist', 'Kein klinischer Test und keine Diagnose, sondern ein Spiegel zum Nachdenken. Jede Ausprägung hat ihre Stärken.'] ],
   traits:{ O:'Offenheit', C:'Gewissenhaftigkeit', E:'Extraversion', A:'Verträglichkeit', S:'Emotionale Stabilität' },
   traitsShort:{ O:'Offenheit', C:'Gewissenhaft.', E:'Extraversion', A:'Verträglichkeit', S:'Stabilität' },
   traitText:{ O:'Wie neugierig du auf Ideen, Kunst und neue Erfahrungen bist.', C:'Wie du Aufgaben anpackst, planst und zu Ende bringst.', E:'Wie viel Energie du aus Menschen, Freude und Handeln ziehst.', A:'Wie du anderen begegnest: mitfühlend und rücksichtsvoll.', S:'Wie ruhig und zuversichtlich du mit Stress und Gefühlen umgehst (in der Forschung umgekehrt „Neurotizismus“).' },
@@ -12047,6 +12057,15 @@ en:{ title:'Personality wheel', cardTitle:'My personality wheel', navLabel:'Pers
   low:'rather low', mid:'medium', high:'rather high',
   howRead:'How to read the wheel: each trait has two halves – the two fields of its colour in the ring; the number between them is its average. The further out a point, the more the statements about it apply to you (0–100 %). This is no comparison with other people and no judgement – every level has its strengths. Take the test about once a year; personality changes slowly.',
   disclaimer:'Not a clinical psychological test and no diagnosis. Items: Big Five Aspect Scales (DeYoung, Quilty & Peterson, 2007) from the International Personality Item Pool (public domain).',
+  repeatTitle:'Repeat',
+  repeatLater:'You repeat the test at the earliest 18 months after the last time, so from {date}. Personality changes slowly – only then is a new look worthwhile. Comparing results is planned but not built yet.',
+  basisTitle:'What the wheel is built on', basisShort:'Big Five · ten parts · 100 freely usable statements',
+  basisText:[
+    ['The model', 'The "Big Five": five basic traits of personality – openness, conscientiousness, extraversion, agreeableness and emotional stability. It is the most thoroughly researched model in personality psychology and has been confirmed in many countries and languages.'],
+    ['Ten parts', 'In 2007 the researchers Colin DeYoung, Lena Quilty and Jordan Peterson showed that each trait splits into two halves, for example conscientiousness into industriousness and orderliness. These are the ten fields of your wheel.'],
+    ['The statements', 'The 100 statements of the "Big Five Aspect Scales" come from the International Personality Item Pool, a freely usable collection for research and practice. The German version is by eWolfe.'],
+    ['Your answers', 'Six steps, deliberately without a middle. The percentage shows how much the statements of a part apply to you – not a comparison with other people.'],
+    ['What it is not', 'Not a clinical test and no diagnosis, but a mirror to reflect on. Every level has its strengths.'] ],
   traits:{ O:'Openness', C:'Conscientiousness', E:'Extraversion', A:'Agreeableness', S:'Emotional stability' },
   traitsShort:{ O:'Openness', C:'Conscientious.', E:'Extraversion', A:'Agreeableness', S:'Stability' },
   traitText:{ O:'How curious you are about ideas, art and new experiences.', C:'How you approach, plan and finish tasks.', E:'How much energy you draw from people, joy and action.', A:'How you meet others: with compassion and consideration.', S:'How calmly and confidently you deal with stress and feelings (in research the reverse, “neuroticism”).' },
@@ -12095,6 +12114,11 @@ function personaDraft(){ try{ const d = JSON.parse(localStorage.getItem(PERSONA_
 function personaDraftSave(d){ try{ if(d) localStorage.setItem(PERSONA_DRAFT_KEY, JSON.stringify(d)); else localStorage.removeItem(PERSONA_DRAFT_KEY); }catch(e){} }
 function personaDraftCount(d){ return d ? PERSONA_ITEMS.filter(it=>d.ans[it.id]).length : 0; }
 function personaList(){ return personaOf(state).slice().sort((a, b)=>b.ts - a.ts); }
+// 2.35.0 (decided 14.12.2026): the test is repeated at the earliest 18 months after the last one; comparing is planned, not offered yet
+const PERSONA_REPEAT_MONTHS = 18, PERSONA_COMPARE = false;
+function personaNextAt(){ const l = personaList()[0]; if(!l) return 0; const d = new Date(l.ts); d.setMonth(d.getMonth() + PERSONA_REPEAT_MONTHS); return d.getTime(); }
+function personaMayRepeat(){ return Date.now() >= personaNextAt(); }
+function personaRepeatNote(){ const p = pt(); return `<p class="persona-card-text persona-repeat-later">${p.repeatLater.replace('{date}', personaDate(personaNextAt()))}</p>`; }
 function personaDate(ts){ return new Date(ts).toLocaleDateString(state.settings.lang === 'en' ? 'en-GB' : 'de-DE', { day:'numeric', month:'long', year:'numeric' }); }
 
 /* ---- the card on the Bereiche page ---- */
@@ -12190,6 +12214,12 @@ function personaRefreshCard(){ if(document.getElementById('persona-page').classL
 /* 2.13.0 (wish of the user): Persönlichkeit is a page of the bottom bar, built like the wheel page – the latest result with earlier ones
    to compare at the top, a new test below. The test itself still runs in its window (persona-modal). */
 let personaPageView = { sel:'', cmp:'' };
+// 2.35.0: what the wheel is built on (model, ten parts, questions, answers, what it is not)
+function personaBasisHtml(){
+  const p = pt();
+  return `<details class="area-card areas-why persona-basis"><summary><span class="area-card-name">${p.basisTitle}</span><span class="areas-why-short">${p.basisShort}</span></summary>`
+    + p.basisText.map(([hd, tx])=>`<div class="area-q-title">${hd}</div><p>${tx}</p>`).join('') + `</details>`;
+}
 function renderPersonaPage(){
   const el = document.getElementById('persona-page-body'); if(!el) return;
   const p = pt(), list = personaList(), dr = personaDraft(), n = personaDraftCount(dr);
@@ -12199,9 +12229,10 @@ function renderPersonaPage(){
     h += `<p class="modal-sub">${p.cardText}</p>${resume || `<button class="primary-btn persona-wide" onclick="personaOpen('intro')">${p.start}</button>`}`;
   } else {
     h += personaResultHtml(list, personaPageView, true);
-    h += `<div class="persona-page-new"><h3>${p.newTitle}</h3><p class="persona-card-text">${p.cardText}</p>${resume || `<button class="primary-btn persona-wide" onclick="personaOpen('intro')">${p.again}</button>`}
+    h += `<div class="persona-page-new"><h3>${resume || personaMayRepeat() ? p.newTitle : p.repeatTitle}</h3>${resume || (personaMayRepeat() ? `<p class="persona-card-text">${p.cardText}</p><button class="primary-btn persona-wide" onclick="personaOpen('intro')">${p.again}</button>` : personaRepeatNote())}
       <button class="ghost-btn persona-wide" onclick="personaPageDel()">${p.del}</button></div>`;
   }
+  h += personaBasisHtml();
   const foot = el.querySelector(':scope > .page-footer');
   el.innerHTML = h; if(foot) el.appendChild(foot);
   personaBind(el, personaPageView, renderPersonaPage, true);
@@ -12221,9 +12252,10 @@ function personaResultHtml(list, v, readOnly){
   const p = pt();
   if(!list.length) return `<p class="settings-note">${p.noPersona}</p>`;
   if(!list.some(r=>r.id === v.sel)) v.sel = list[0].id;
+  if(!PERSONA_COMPARE) v.cmp = '';
   const cur = list.find(r=>r.id === v.sel), cmp = v.cmp ? list.find(r=>r.id === v.cmp && r.id !== cur.id) : null;
   let h = `<div class="persona-head"><div class="persona-dates">${list.map(r=>`<button class="ghost-btn coach-mini${r.id === cur.id ? ' on' : ''}" data-psel="${r.id}">${personaDate(r.ts)}</button>`).join('')}</div>`
-    + (list.length > 1 ? `<label class="persona-cmp">${p.compare} <select data-pcmp><option value="">${p.none}</option>${list.filter(r=>r.id !== cur.id).map(r=>`<option value="${r.id}"${cmp && cmp.id === r.id ? ' selected' : ''}>${personaDate(r.ts)}</option>`).join('')}</select></label>` : '') + `</div>`;
+    + (PERSONA_COMPARE && list.length > 1 ? `<label class="persona-cmp">${p.compare} <select data-pcmp><option value="">${p.none}</option>${list.filter(r=>r.id !== cur.id).map(r=>`<option value="${r.id}"${cmp && cmp.id === r.id ? ' selected' : ''}>${personaDate(r.ts)}</option>`).join('')}</select></label>` : '') + `</div>`;
   h += `<div class="persona-wheel">${personaWheelSvg(cur.sc, cmp && cmp.sc, {})}</div>`;
   if(cmp) h += `<div class="persona-key"><span class="pk-now"></span>${personaDate(cur.ts)}<span class="pk-old"></span>${personaDate(cmp.ts)}</div>`;
   h += `<p class="persona-howread">${p.howRead}</p>`;
@@ -12233,7 +12265,7 @@ function personaResultHtml(list, v, readOnly){
       return `<div class="persona-asp"><div class="persona-asp-h"><span>${p.aspects[a]}</span><span><b>${val} %</b> · ${[p.low, p.mid, p.high][b]}${old !== null && dd ? ` <em class="${dd > 0 ? 'up' : 'down'}">${dd > 0 ? '+' : '−'}${Math.abs(dd)}</em>` : ''}</span></div>
         <div class="persona-meter"><i style="width:${val}%"></i>${old !== null ? `<u style="left:${old}%"></u>` : ''}</div><p>${p.aspectText[a][b]}</p></div>`;
     }).join('')}</div>`).join('');
-  if(!readOnly) h += `<div class="persona-nav"><button class="primary-btn" id="persona-again">${p.again}</button><button class="ghost-btn" id="persona-del">${p.del}</button></div>`;
+  if(!readOnly) h += (personaMayRepeat() || personaDraft() ? '' : personaRepeatNote()) + `<div class="persona-nav">${personaMayRepeat() || personaDraft() ? `<button class="primary-btn" id="persona-again">${p.again}</button>` : ''}<button class="ghost-btn" id="persona-del">${p.del}</button></div>`;
   return `<div class="persona-res" style="--pc:${IST_COL}">` + h + `<p class="persona-disc">${p.disclaimer}</p></div>`;
 }
 function personaBind(root, v, rerender, readOnly){

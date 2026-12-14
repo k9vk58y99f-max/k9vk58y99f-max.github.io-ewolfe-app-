@@ -1410,6 +1410,10 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
 - **2.34.3 (14.12.2026) Hinweis für zahlende Mitglieder beim Verbinden mit einem Coach** (`billingCoachHint`, nach „Mit Coach verbinden“): eWolfe ist jetzt kostenlos,
       die Mitgliedschaft läuft aber weiter, bis man kündigt (bezahlt bis …); Gründer verlieren ihren Preis nicht. Knöpfe „Mitgliedschaft behalten“ / „Zum Kündigen“ (Stripe-Portal).
       Nicht bei schon gekündigter oder ohne Mitgliedschaft. Test in `t2341`.
+- **2.35.0 (14.12.2026) Persönlichkeitsrad: Grundlage erklärt, Wiederholen erst nach 18 Monaten** (Entscheidung der Nutzerin).
+    - Klapp-Kasten „Worauf das Rad beruht“ auf der Persönlichkeits-Seite (`personaBasisHtml`, I18N `basisTitle/basisShort/basisText`): Big Five, zehn Teile nach DeYoung, Quilty & Peterson 2007, 100 Aussagen der BFAS aus dem IPIP (frei nutzbar, deutsche Fassung eWolfe), sechs Stufen ohne Mitte, kein klinischer Test.
+    - `PERSONA_REPEAT_MONTHS = 18`: „Test wiederholen“ erst 18 Monate nach dem letzten Test (Seite + Ergebnisfenster), sonst Hinweis `repeatLater` mit Datum und „Vergleichen angedacht, aber noch nicht gebaut“. `PERSONA_COMPARE = false` blendet „Vergleichen mit“ aus (auch beim Coach); Code bleibt für später. Angefangene Durchgänge lassen sich weiter beenden.
+    - Test `scratchpad/t2350.py` (Chromium + WebKit, alles ok) → Kopie in `eWolfe-Skripte/t2350-persoenlichkeit.py`.
     - Coach-Test-Codes vom 14.12.: `CA75H-URPV`, `CV74V-TZCJ` (je 10 Plätze, 1 Monat ab Einlösen + 14 Tage Schonfrist, einlösbar bis 13.01.2027); Anleitungen in `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
