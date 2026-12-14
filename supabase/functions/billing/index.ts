@@ -6,8 +6,9 @@
 // Secrets (Supabase → Edge Functions → Secrets), never in the app:
 //   STRIPE_SECRET_KEY        sk_test_… / sk_live_…
 //   STRIPE_WEBHOOK_SECRET    whsec_…
-//   STRIPE_PRICE_FOUNDER     price_… (29 € a year)
-//   STRIPE_PRICE_REGULAR     price_… (39,99 € a year)
+//   STRIPE_PRICE_FOUNDER     price_… (39 € a year, first 100)
+//   STRIPE_PRICE_REGULAR     price_… (49 € a year)
+// Special prices (e.g. 29 € for the guests of the presentation on 14.12.2026) are Stripe promotion codes: a coupon of 10 € off, duration "forever".
 //   APP_URL                  https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 //   STRIPE_API (optional)    only for tests: another address instead of https://api.stripe.com
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are there by themselves.
@@ -95,6 +96,7 @@ async function checkout(u: { id: string; email: string; token: string }) {
     line_items: { 0: { price: founder ? env('STRIPE_PRICE_FOUNDER') : env('STRIPE_PRICE_REGULAR'), quantity: 1 } },
     subscription_data: { metadata: { user_id: u.id, plan: founder ? 'founder' : 'regular' }, trial_end: useTrial ? trialEnd : undefined },
     metadata: { user_id: u.id, plan: founder ? 'founder' : 'regular' },
+    allow_promotion_codes: true, // e.g. the code for the guests of 14.12.2026 (29 € a year)
     consent_collection: { terms_of_service: 'required' }, // needs the link to the terms in the Stripe settings (Public details)
     success_url: app + '?billing=ok',
     cancel_url: app + '?billing=cancel',

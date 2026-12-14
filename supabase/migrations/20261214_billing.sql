@@ -9,7 +9,7 @@ create table if not exists public.billing_config (
   trial_days int not null default 14,              -- free test time after the account was made
   launch_at timestamptz,                           -- accounts older than this get their test time from this day on
   founder_limit int not null default 100,          -- founding members (first N)
-  founder_cents int not null default 2900,         -- 29,00 € a year
+  founder_cents int not null default 3900,         -- 39 € a year (14.12.2026; guests of the presentation: 29 € through a Stripe promotion code)
   regular_cents int not null default 4900,         -- 49 € a year (decided 14.12.2026)
   grace_days int not null default 3                -- a failed renewal: Stripe tries again, access stays this long
 );
