@@ -1402,6 +1402,11 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
       „aktive Verbindung“, `billing_status` liefert `coachee_until`. Per SQL mit Rücknahme getestet (8 Fälle). Funktion `billing`: Bezahlbeginn bei Stripe erst nach `coachee_until`.
     - App: `billFreeEnd`, `billCoachingEnded`, Hinweis `billingCoachingEndedMaybe` einmal je Ende (`ewolfe_coaching_end_seen`), Text `billStCoachingEnded` in den Einstellungen.
       Test `Mitgliedschaft/t2341-coaching-ende.py`.
+- **2.34.2 (14.12.2026) Einmal Gründungsmitglied, immer Gründungsmitglied** (Frage der Nutzerin: Gründerin nutzt eWolfe über ihren Coach, kündigt, kommt zurück).
+    - Vorher Lücke: die Kasse gab den Gründerpreis nur, solange Plätze frei waren. Jetzt: `founder_ever` → Gründerpreis immer (kein neuer Platz). Der Gast-Gutschein
+      (29 €) wird gemerkt (`subscriptions.coupon`, `coupon_off_cents`, nie vergessen) und bei der Rückkehr wieder angehängt (`discounts`, dann ohne Code-Feld).
+      Webhook liest `discount` (alte API) oder `discounts` (neue, ggf. mit `expand[]=discounts` nachgefragt). `billing_status` liefert `founder_ever`, `coupon_off_cents`.
+    - App: Bestellfenster „Schön, dass du wieder dabei bist! … deinen Preis von {p}“, Einstellungen mit eigenem Preis und `billFounderKeep`. Tests: Funktion 28/28, SQL mit Rücknahme, `t2341` erweitert, `t2340` 29/29.
     - Coach-Test-Codes vom 14.12.: `CA75H-URPV`, `CV74V-TZCJ` (je 10 Plätze, 1 Monat ab Einlösen + 14 Tage Schonfrist, einlösbar bis 13.01.2027); Anleitungen in `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.

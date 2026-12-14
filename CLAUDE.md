@@ -13,7 +13,8 @@ Der Nutzer ist kein Entwickler. Erkläre Schritte einfach und auf Deutsch.
 eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hilfe (Betreiber: eWolfe GbR). Nie als Werk einer einzelnen
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
-## Übergabe – Stand 14.12.2026 (Version 2.34.1 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live, `billing` vorbereitet, NICHT eingespielt) – zuerst lesen
+## Übergabe – Stand 14.12.2026 (Version 2.34.2 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live, `billing` vorbereitet, NICHT eingespielt) – zuerst lesen
+- **2.34.2 (14.12.2026):** einmal Gründungsmitglied, immer: Gründerpreis und Gast-Gutschein (29 €) kommen nach einer Pause (z. B. Coaching) wieder.
 - **2.34.1 (14.12.2026):** ehemalige Coachees 14 Tage Übergang (Grundregel: Coachees kostenlos über den Coach, sonst zahlt man). Coach-Test-Codes `CA75H-URPV`/`CV74V-TZCJ` (10 Plätze, 1 Monat + 14 Tage), Anleitungen `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
 - **2.34.0 (14.12.2026) Mitgliedschaft mit Stripe vorbereitet:** Sperre in der Datenbank (Schalter `billing_config.enforce`, aus), Funktion `billing`, App-Teile; Coaches + verbundene Coachees kostenlos. Erst nach Stripe-Vertrag, Rechtstexten und Ja der Nutzerin einspielen – Ablauf in `Ausgang/Bezahlung mit Stripe (14.12.2026)/`. Einzelheiten in `VERSIONEN.md`.
 - **2.30.0 (13.12.2026):** Ältestenrat „App einfacher machen“ (`Ausgang/App-Analyse vereinfachen (12.12.2026)/`), alle sechs Punkte erledigt (2.30.0–2.33.0; Punkt 5 galt schon seit 2.23.0, nur Sync-Hinweis wartet jetzt): ein Löschknopf fürs Tagebuch, neues Lebensrad nur über den Knopf unter dem Rad (altes `eval-modal` weg), Ziele/Ereignisse nur auf der Ziele-Seite bearbeiten (Bereichsfenster zeigt nur an, neues Ereignis-Fenster). neues Tagebuch mit einer Frage geführt/leer (Notizbuch/Format in den Einstellungen, solange leer; Wunsch der Nutzerin 2.32.1). Punkt 6 (2.33.0): Raum/Schlicht nur unter dem Regal, Lebensfreude „noch offen“. **Als Nächstes laut Rat:** vorher 3 Personen × 5 Aufgaben auf dem iPad testen. Adventstischchen 30 % kleiner, weiter links (2.29.1/2.29.2).
@@ -122,7 +123,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 - Veröffentlicht über **GitHub Pages** aus diesem Repository (Branch `main`, Ordner `/`):
   https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 - Ein Commit + Push auf `main` ist die Veröffentlichung; nach 1–2 Minuten ist es live.
-- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.34.1`) und `APP_BUILD` anpassen.
+- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.34.2`) und `APP_BUILD` anpassen.
   Die Version steht unten in der App.
 
 - Gelöschte Lebensräder: Grabstein `b:<bereich>:<ts>` in `state.geloescht`.

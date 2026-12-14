@@ -2929,7 +2929,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.34.1';
+const APP_VERSION = '2.34.2';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -13537,9 +13537,9 @@ async function billingOrder(){
   const d = t(), b = await billingLoad(true);
   if(!b) return;
   if(billPaid(b)){ uiNotice(d.billAlready); return; }
-  const founder = b.founder_left > 0, left = billTrialLeft(b);
-  const price = billMoney(founder ? b.founder_cents : b.regular_cents);
-  let msg = (founder ? d.billOrderFounder.replace('{n}', b.founder_left) : d.billOrderRegular).replace('{p}', price);
+  const founder = b.founder_ever || b.founder_left > 0, left = billTrialLeft(b);
+  const price = billMoney(founder ? Math.max(b.founder_cents - (b.coupon_off_cents || 0), 0) : b.regular_cents);
+  let msg = (b.founder_ever ? d.billOrderBack : founder ? d.billOrderFounder.replace('{n}', b.founder_left) : d.billOrderRegular).replace('{p}', price);
   msg += '\n\n' + (left > 2 ? d.billStartLater.replace('{date}', billDate(billFreeEnd(b))) : d.billStartNow);
   msg += '\n\n' + d.billRenew;
   const html = `<label class="coach-check settings-row"><input type="checkbox" id="bill-c1"><span>${d.billCheckTerms.replace('{terms}', `<a href="#" onclick="legalOpen('billterms');return false;">${d.legal_billterms}</a>`).replace('{wd}', `<a href="#" onclick="legalOpen('withdrawal');return false;">${d.legal_withdrawal}</a>`)}</span></label>
@@ -13626,11 +13626,11 @@ function renderSettingsBilling(){
   const b = billing, d = t();
   if(!b || !(b.enforce || b.admin)){ sec.style.display = 'none'; return; }
   sec.style.display = '';
-  const founder = b.founder_left > 0;
+  const founder = b.founder_ever || b.founder_left > 0, myCents = founder ? Math.max(b.founder_cents - (b.coupon_off_cents || 0), 0) : b.regular_cents;
   let h = b.enforce ? '' : `<p class="settings-note privacy-draft">${escapeHtml(d.billPreview)}</p>`;
   h += `<p class="settings-note" style="margin-top:0">${escapeHtml(billingStatusText(b))}</p>`;
-  if(!billPaid(b) && !b.free && !b.coach) h += `<button class="primary-btn settings-row" style="width:100%" onclick="billingOrder()">${escapeHtml(d.billBecomeBtn.replace('{p}', billMoney(founder ? b.founder_cents : b.regular_cents)))}</button>`
-    + (founder ? `<p class="settings-note">${escapeHtml(d.billFounderNote.replace('{n}', b.founder_left).replace('{p}', billMoney(b.regular_cents)))}</p>` : '');
+  if(!billPaid(b) && !b.free && !b.coach) h += `<button class="primary-btn settings-row" style="width:100%" onclick="billingOrder()">${escapeHtml(d.billBecomeBtn.replace('{p}', billMoney(myCents)))}</button>`
+    + (b.founder_ever ? `<p class="settings-note">${escapeHtml(d.billFounderKeep)}</p>` : founder ? `<p class="settings-note">${escapeHtml(d.billFounderNote.replace('{n}', b.founder_left).replace('{p}', billMoney(b.regular_cents)))}</p>` : '');
   if(b.has_customer) h += `<button class="ghost-btn settings-row" style="width:100%" onclick="billingPortal()">${escapeHtml(d.billInvoices)}</button>`;
   // § 312k BGB: the cancel button, labelled exactly so
   if(billPaid(b) && !b.cancel_at_period_end) h += `<button class="ghost-btn settings-row" style="width:100%" onclick="billingPortal()">${escapeHtml(d.billCancelBtn)}</button>`;
@@ -13672,6 +13672,8 @@ Object.assign(I18N.de, {
   billStCoachingEnded:'Dein Coaching ist beendet. Bis {date} nutzt du eWolfe weiter kostenlos. Danach brauchst du eine Mitgliedschaft, um Neues zu speichern.',
   billCoachingEnded:'Dein Coaching ist beendet.\n\nBis {date} nutzt du eWolfe weiter wie gewohnt und kostenlos. So hast du zwei Wochen Zeit zu überlegen.\n\nDanach brauchst du eine Mitgliedschaft, um Neues zu speichern. Alles, was du bisher geschrieben hast, bleibt dir in jedem Fall: Du kannst es ansehen und als Backup sichern.',
   billLater:'Später',
+  billFounderKeep:'Du bist Gründungsmitglied: Dein Preis bleibt dir, auch nach einer Pause oder einem Coaching.',
+  billOrderBack:'Schön, dass du wieder dabei bist! Als Gründungsmitglied zahlst du weiter deinen Preis von {p} im Jahr.',
   billStTrial:'Kostenlose Testzeit bis {date} (noch {n} Tage).',
   billStOver:'Deine Testzeit ist vorbei. Deine Daten bleiben sicher; speichern kannst du wieder, sobald du Mitglied bist.',
   billStActive:'{kind} – bezahlt bis {date}. Die Mitgliedschaft verlängert sich automatisch.',
@@ -13719,6 +13721,8 @@ Object.assign(I18N.en, {
   billStCoachingEnded:'Your coaching has ended. Until {date} you keep using eWolfe for free. After that you need a membership to save anything new.',
   billCoachingEnded:'Your coaching has ended.\n\nUntil {date} you keep using eWolfe as usual and for free, so you have two weeks to think it over.\n\nAfter that you need a membership to save anything new. Everything you have written so far stays yours in any case: you can look at it and save a backup.',
   billLater:'Later',
+  billFounderKeep:'You are a founding member: your price stays yours, also after a break or a coaching.',
+  billOrderBack:'Good to have you back! As a founding member you keep your price of {p} a year.',
   billStTrial:'Free test time until {date} ({n} days left).',
   billStOver:'Your test time is over. Your data stays safe; you can save again as soon as you are a member.',
   billStActive:'{kind} – paid until {date}. The membership renews automatically.',

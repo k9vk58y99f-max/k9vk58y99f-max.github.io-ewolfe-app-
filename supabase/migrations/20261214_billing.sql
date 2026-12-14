@@ -33,9 +33,12 @@ create table if not exists public.subscriptions (
   status text not null default 'none',             -- Stripe: trialing, active, past_due, canceled, … ('none' = only a customer)
   paid_until timestamptz,                          -- end of the paid period
   cancel_at_period_end boolean not null default false,
-  founder_ever boolean not null default false,     -- counts against founder_limit once paid
+  founder_ever boolean not null default false,     -- counts against founder_limit once paid; stays true for ever (a founder who comes back pays the founder price again)
+  coupon text,                                     -- Stripe coupon once used (e.g. the 29 € for the guests of 14.12.2026): used again when the person comes back
+  coupon_off_cents int,                            -- what that coupon takes off a year (for the display in the app)
   updated_at timestamptz not null default now()
 );
+alter table public.subscriptions add column if not exists coupon text, add column if not exists coupon_off_cents int; -- if the table came before 2.34.2
 alter table public.subscriptions enable row level security;
 drop policy if exists "own subscription read" on public.subscriptions;
 create policy "own subscription read" on public.subscriptions for select using ((select auth.uid()) = user_id);
@@ -115,6 +118,8 @@ begin
     'cancel_at_period_end', coalesce(s.cancel_at_period_end, false),
     'has_customer', s.customer_id is not null,
     'founder_left', greatest(c.founder_limit - n, 0),
+    'founder_ever', coalesce(s.founder_ever, false),          -- once a founding member, always: the founder price again after a break (e.g. a coaching)
+    'coupon_off_cents', case when coalesce(s.founder_ever, false) then s.coupon_off_cents end,
     'founder_cents', c.founder_cents,
     'regular_cents', c.regular_cents,
     'grace_days', c.grace_days

@@ -83,7 +83,10 @@ async function checkout(u: { id: string; email: string; token: string }) {
     customer = c.id;
     sub = (await upsertSub({ user_id: u.id, customer_id: customer }))[0];
   }
-  const founder = st.founder_left > 0;
+  // once a founding member, always (also after a break, e.g. while a coach paid): founder price without taking a new place
+  const founder = !!st.founder_ever || st.founder_left > 0;
+  // a coupon used before (e.g. the 29 € of the guests of 14.12.2026) comes back with the founder; Stripe allows either discounts or promotion codes
+  const coupon = founder && sub && sub.coupon ? sub.coupon : null;
   const app = env('APP_URL');
   // paying during the test time loses no day: the paid year starts when the test time ends (Stripe needs at least 48 h for that)
   // the same for the 14 days a former coachee still has (coachee_until); Stripe allows a trial of at most 730 days
@@ -98,7 +101,8 @@ async function checkout(u: { id: string; email: string; token: string }) {
     line_items: { 0: { price: founder ? env('STRIPE_PRICE_FOUNDER') : env('STRIPE_PRICE_REGULAR'), quantity: 1 } },
     subscription_data: { metadata: { user_id: u.id, plan: founder ? 'founder' : 'regular' }, trial_end: useTrial ? trialEnd : undefined },
     metadata: { user_id: u.id, plan: founder ? 'founder' : 'regular' },
-    allow_promotion_codes: true, // e.g. the code for the guests of 14.12.2026 (29 € a year)
+    allow_promotion_codes: coupon ? undefined : true, // e.g. the code for the guests of 14.12.2026 (29 € a year)
+    discounts: coupon ? { 0: { coupon } } : undefined,
     consent_collection: { terms_of_service: 'required' }, // needs the link to the terms in the Stripe settings (Public details)
     success_url: app + '?billing=ok',
     cancel_url: app + '?billing=cancel',
@@ -126,6 +130,19 @@ async function verify(payload: string, header: string) {
 }
 const iso = (sec?: number | null) => (sec ? new Date(sec * 1000).toISOString() : null);
 
+// the coupon on a subscription: older Stripe versions send `discount`, newer ones `discounts` (often only ids: then ask again with expand)
+async function couponOf(s: Record<string, any>): Promise<{ id: string; amount_off: number | null } | null> {
+  const pick = (d: any) => d && typeof d === 'object' && d.coupon && d.coupon.id ? { id: d.coupon.id as string, amount_off: d.coupon.amount_off ?? null } : null;
+  let c = pick(s.discount);
+  if (!c && Array.isArray(s.discounts) && s.discounts.length) {
+    c = pick(s.discounts[0]);
+    if (!c && typeof s.discounts[0] === 'string' && s.id) {
+      try { const full = await stripe('GET', 'subscriptions/' + s.id + '?expand[]=discounts'); c = pick(full.discounts && full.discounts[0]); } catch (_) { c = null; }
+    }
+  }
+  return c;
+}
+
 // write one Stripe subscription into public.subscriptions
 async function applySubscription(s: Record<string, any>) {
   let uid: string = s.metadata && s.metadata.user_id;
@@ -141,6 +158,7 @@ async function applySubscription(s: Record<string, any>) {
   if (['incomplete', 'incomplete_expired'].includes(s.status)) paidUntil = null;
   const plan = (s.metadata && s.metadata.plan) || (item && item.price && item.price.id === env('STRIPE_PRICE_FOUNDER') ? 'founder' : 'regular');
   const old = await subOf(uid);
+  const cp = await couponOf(s);
   await upsertSub({
     user_id: uid,
     customer_id: s.customer,
@@ -150,6 +168,9 @@ async function applySubscription(s: Record<string, any>) {
     paid_until: paidUntil,
     cancel_at_period_end: !!s.cancel_at_period_end || !!s.cancel_at,
     founder_ever: !!(old && old.founder_ever) || (plan === 'founder' && ['active', 'trialing', 'past_due'].includes(s.status)),
+    // a coupon is remembered, never forgotten (a later subscription without one does not take it away)
+    coupon: (cp && cp.id) || (old && old.coupon) || null,
+    coupon_off_cents: (cp && cp.amount_off) || (old && old.coupon_off_cents) || null,
   });
 }
 
