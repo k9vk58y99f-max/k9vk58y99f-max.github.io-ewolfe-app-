@@ -2929,7 +2929,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.34.2';
+const APP_VERSION = '2.34.3';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -12630,7 +12630,8 @@ async function coachConnectOpen(prev){
     try{ localStorage.removeItem(COACH_HASH_KEY); }catch(e){}
     await coachLoad(); await coachPush(true);
     renderSettingsCoach();
-    uiNotice(c.connected.replace('{name}', L.name || c.yourCoach));
+    await uiNotice(c.connected.replace('{name}', L.name || c.yourCoach));
+    billingCoachHint();
   }catch(e){ await uiNotice(coachErr(e)); }
 }
 async function coachShareToggle(inp){
@@ -13572,6 +13573,14 @@ async function billingLockMaybe(){
     break;
   }
 }
+// a paying member connects to a coach: eWolfe is free now, but the membership runs on until it is cancelled (2.34.3)
+async function billingCoachHint(){
+  const b = await billingLoad(true);
+  if(!billOn() || !b || !billPaid(b) || b.cancel_at_period_end || b.status === 'canceled') return;
+  const d = t();
+  const msg = d.billCoachHint.replace('{date}', billDate(b.paid_until)) + (b.founder_ever ? '\n\n' + d.billCoachHintFounder : '');
+  if((await uiDialog(msg, { confirm:true, okText:d.billCoachKeep, cancelText:d.billCoachToPortal })) === false) billingPortal();
+}
 // a new account: test or become a member right away
 async function billingWelcome(){
   const b = await billingLoad(true);
@@ -13672,6 +13681,10 @@ Object.assign(I18N.de, {
   billStCoachingEnded:'Dein Coaching ist beendet. Bis {date} nutzt du eWolfe weiter kostenlos. Danach brauchst du eine Mitgliedschaft, um Neues zu speichern.',
   billCoachingEnded:'Dein Coaching ist beendet.\n\nBis {date} nutzt du eWolfe weiter wie gewohnt und kostenlos. So hast du zwei Wochen Zeit zu überlegen.\n\nDanach brauchst du eine Mitgliedschaft, um Neues zu speichern. Alles, was du bisher geschrieben hast, bleibt dir in jedem Fall: Du kannst es ansehen und als Backup sichern.',
   billLater:'Später',
+  billCoachHint:'Solange du mit deinem Coach verbunden bist, ist eWolfe für dich kostenlos.\n\nDeine Mitgliedschaft läuft trotzdem weiter, bis du sie kündigst. Bezahlt ist sie bis {date}. Möchtest du in der Zeit des Coachings nicht doppelt zahlen, kannst du sie kündigen. Sie endet dann zum {date}.',
+  billCoachHintFounder:'Als Gründungsmitglied verlierst du dabei nichts: Wenn du nach dem Coaching zurückkommst, zahlst du wieder deinen Gründerpreis.',
+  billCoachKeep:'Mitgliedschaft behalten',
+  billCoachToPortal:'Zum Kündigen',
   billFounderKeep:'Du bist Gründungsmitglied: Dein Preis bleibt dir, auch nach einer Pause oder einem Coaching.',
   billOrderBack:'Schön, dass du wieder dabei bist! Als Gründungsmitglied zahlst du weiter deinen Preis von {p} im Jahr.',
   billStTrial:'Kostenlose Testzeit bis {date} (noch {n} Tage).',
@@ -13721,6 +13734,10 @@ Object.assign(I18N.en, {
   billStCoachingEnded:'Your coaching has ended. Until {date} you keep using eWolfe for free. After that you need a membership to save anything new.',
   billCoachingEnded:'Your coaching has ended.\n\nUntil {date} you keep using eWolfe as usual and for free, so you have two weeks to think it over.\n\nAfter that you need a membership to save anything new. Everything you have written so far stays yours in any case: you can look at it and save a backup.',
   billLater:'Later',
+  billCoachHint:'As long as you are connected with your coach, eWolfe is free for you.\n\nYour membership still runs on until you cancel it. It is paid until {date}. If you do not want to pay twice during the coaching, you can cancel it. It then ends on {date}.',
+  billCoachHintFounder:'As a founding member you lose nothing: when you come back after the coaching, you pay your founder price again.',
+  billCoachKeep:'Keep membership',
+  billCoachToPortal:'Go to cancel',
   billFounderKeep:'You are a founding member: your price stays yours, also after a break or a coaching.',
   billOrderBack:'Good to have you back! As a founding member you keep your price of {p} a year.',
   billStTrial:'Free test time until {date} ({n} days left).',
