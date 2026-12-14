@@ -14,6 +14,7 @@ eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hil
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
 ## Übergabe – Stand 14.12.2026 (Version 2.34.3 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live, `billing` vorbereitet, NICHT eingespielt) – zuerst lesen
+- **Stand 14.12.2026, 16:20 – zuerst lesen:** Handoff-Eintrag „14.12.2026, 16:20 Uhr“ in `…/HandOff/Handoff-Lebensrad-App_001.md`. In Arbeit: 2.35.0 „Worauf das Rad beruht“ (nicht committet). Neu entschieden: Persönlichkeitsrad nicht wiederholen/vergleichen (frühestens nach 1,5–2 Jahren), Test-Coaches 20 % Rabatt.
 - **2.34.3 (14.12.2026):** Hinweis für zahlende Mitglieder beim Verbinden mit einem Coach (läuft weiter bis zur Kündigung).
 - **2.34.2 (14.12.2026):** einmal Gründungsmitglied, immer: Gründerpreis und Gast-Gutschein (29 €) kommen nach einer Pause (z. B. Coaching) wieder.
 - **2.34.1 (14.12.2026):** ehemalige Coachees 14 Tage Übergang (Grundregel: Coachees kostenlos über den Coach, sonst zahlt man). Coach-Test-Codes `CA75H-URPV`/`CV74V-TZCJ` (10 Plätze, 1 Monat + 14 Tage), Anleitungen `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
