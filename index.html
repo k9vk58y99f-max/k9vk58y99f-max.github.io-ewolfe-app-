@@ -1043,6 +1043,7 @@ html.theme-biz:not(.theme-retreat) .habit-paper{ background:#f4ead2; }
 html.theme-retreat .habit-board{ background:linear-gradient(135deg, #e0417a, #D62C68 50%, #a81c4f); border:2px solid #c9a463; }
 html.theme-retreat .habit-clip{ background:linear-gradient(180deg, #f7e3a8, #c9a463 55%, #9c7a3f); }
 html.theme-retreat .habit-paper{ background:#fdf7ec; box-shadow:inset 0 0 0 2px #1B4D2A33; }
+#dialog-extra a{ color:inherit; text-decoration:underline; text-underline-offset:2px; } /* 2.34.0: links in the order window */
 #privacy-modal{ z-index:650; } /* also above the sign-in and dialogs (the links in the consent) */
 .consent-row{ display:flex; gap:10px; align-items:flex-start; margin:6px 0 10px; font-size:var(--fs-text); line-height:1.4; text-align:left; cursor:pointer; }
 .consent-row input{ width:20px; height:20px; flex:none; margin-top:2px; accent-color:var(--gold); }
@@ -2503,6 +2504,10 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
       <div class="settings-head" id="t-set-account">Konto &amp; Cloud-Sync</div>
       <div id="settings-sync"></div>
     </div>
+    <div class="settings-section" id="settings-billing-section" style="display:none;">
+      <div class="settings-head" id="t-set-billing">Mitgliedschaft</div>
+      <div id="settings-billing"></div>
+    </div>
     <div class="settings-section">
       <div class="settings-head" id="t-set-design">Design</div>
       <div class="seg design-seg" id="design-seg"></div>
@@ -2924,7 +2929,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.33.0';
+const APP_VERSION = '2.34.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -2988,7 +2993,7 @@ function ensureBuiltInMeditations(st){
   return st;
 }
 function isBuiltInMeditation(id){ return DEFAULT_MEDITATIONEN.some(m=>m.builtIn && m.id === id); }
-const APP_BUILD = '2026-12-13';
+const APP_BUILD = '2026-12-14';
 /* ================= i18n ================= */
 const I18N = {
   de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', eventsEdit:'Ereignisse bearbeiten', evNewTitle:'Neues Ereignis', evEditTitle:'Ereignis ändern', evDeleteConfirm:'Das Ereignis „{t}“ wirklich löschen?', evNeedArea:'Wähle mindestens einen Bereich.', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um es zu ändern.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
@@ -6388,6 +6393,7 @@ function applyLang(){
   document.getElementById('nav-medi-label').textContent = d.navMedi;
   document.getElementById('t-settings-title').textContent = d.settingsTitle;
   document.getElementById('t-set-account').textContent = d.setAccount;
+  { const bh = document.getElementById('t-set-billing'); if(bh) bh.textContent = d.setBilling; } // 2.34.0
   document.getElementById('t-set-privacy').textContent = d.setPrivacy;
   document.getElementById('t-set-lang').textContent = d.setLang;
   document.getElementById('t-set-backup').textContent = d.setBackup;
@@ -11528,7 +11534,8 @@ async function syncNow(){
     syncBusy = false;
   }
   if(failed){
-    if(failed.code === 'e2e_key'){ e2eForget(); syncSet('off'); syncShowGate(); return; } // the account was locked with another key: unlock again
+    if(failed.code === 'e2e_key'){ e2eForget(); syncSet('off'); syncShowGate(); return; }
+    if(failed.code === '42501'){ syncSet('error', t().billSyncPaused); billingLoad(true).then(()=>billingLockMaybe()); return; } // 2.34.0: no membership – the database refuses to save; no retry loop // the account was locked with another key: unlock again
     if(!sbSession){ syncSet('off', t().eSession); syncShowGate(); }
     else{
       syncSet('error', syncErrText(failed));
@@ -11549,6 +11556,7 @@ async function syncNow(){
   if(syncConflictNote){ syncConflictNote = 0; afterStartNews(()=>uiNotice(t().syncConflictNote)); }
   consentCheck();
   try{ coachAfterSync(); }catch(e){} // 13.11.2026: renew what is shared with a coach
+  try{ billingAfterSync(); }catch(e){} // 2.34.0
   if(syncAgain){ syncAgain = false; setTimeout(syncNow, 500); }
 }
 function syncOnLocalChange(){
@@ -11845,6 +11853,7 @@ async function syncDoAuth(mode){
     await e2eShowNewCode();
     await pkOffer();
     // a brand-new person (nothing in the account either) goes on to create their first Lebensrad
+    if(mode === 'up') await billingWelcome(); // 2.34.0: test for free or become a member right away (only once the membership is switched on)
     if(wasGate && sbSession && !maybeShowAreasIntro() && isFirstRun()) openEvalModal();
   }catch(e){
     setMsg(syncErrText(e), 'err');
@@ -11921,6 +11930,7 @@ const ACC_KEEP_KEYS = ['ewolfe_design', 'ewolfe_lang_chosen', 'ewolfe_breath_mus
 async function accountDelete(){
   const d = t();
   if(!sbSession || !sbSession.user) return;
+  if(await billingBlocksDelete()) return; // 2.34.0
   for(;;){
     const a = await uiDialog(d.accDeleteAsk, { confirm:true, okText:d.accDeleteGo, altText:d.accDeleteBackup });
     if(a === 'alt'){ await exportBackup(); continue; }
@@ -13403,9 +13413,10 @@ async function consentCheck(){
 // 1.99.0: privacy, imprint and terms in the same window (from the bottom of the start page and from the settings)
 function legalOpen(kind){
   const d = t(), en = state.settings.lang === 'en' ? 'en' : 'de';
-  const src = kind === 'imprint' ? IMPRINT : kind === 'terms' ? TERMS : PRIVACY;
+  const src = kind === 'imprint' ? IMPRINT : kind === 'terms' ? TERMS : kind === 'billterms' ? BILLING_TERMS : kind === 'withdrawal' ? WITHDRAWAL : PRIVACY;
   document.getElementById('privacy-title').textContent = kind === 'privacy' ? d.privacyTitle : d['legal_' + kind];
   document.getElementById('privacy-body').innerHTML = src[en];
+  { const pm = document.getElementById('privacy-modal'); if(document.getElementById('dialog-modal').classList.contains('open')) pm.style.setProperty('z-index', '700', 'important'); else pm.style.removeProperty('z-index'); } // 2.34.0: a link inside a dialog (order window) opens above it
   openModal('privacy-modal');
   const sc = document.querySelector('#privacy-modal .modal'); if(sc) sc.scrollTop = 0;
 }
@@ -13470,11 +13481,307 @@ function renderSettingsStorage(){
   const max = storeCeiling(), pct = Math.min(100, Math.round(total / max * 100));
   box.innerHTML = `${escapeHtml(d.storageUse.replace('{mb}', mb(total)).replace('{max}', Math.round(max / 1048576)).replace('{p}', pct))}<br>${escapeHtml(d.storageParts.replace('{photos}', mb(photos)).replace('{cards}', mb(cards)).replace('{draw}', mb(drawings)).replace('{rest}', mb(Math.max(0, total - photos - cards - drawings))))}`;
 }
-function openSettings(){ renderSettingsSync(); renderSettingsPrivacy(); renderSettingsStorage(); renderNotes(); try{ renderSettingsCoach(); }catch(e){ console.error(e); } openModal('settings-modal'); }
+function openSettings(){ renderSettingsSync(); try{ renderSettingsBilling(); billingLoad(true); }catch(e){ console.error(e); } renderSettingsPrivacy(); renderSettingsStorage(); renderNotes(); try{ renderSettingsCoach(); }catch(e){ console.error(e); } openModal('settings-modal'); }
+/* ===== 2.34.0 (14.12.2026): membership (Stripe) – prepared, switched on only by billing_config.enforce in Supabase =====
+   The paywall itself is in the database (RLS on user_data: writing needs ew_has_access), the app only shows the state:
+   test time, "become a member" (Stripe Checkout through the edge function "billing"), "Verträge hier kündigen" / invoices
+   (Stripe customer portal), and after the test time a window: become a member, save a backup, or only look.
+   While the database function billing_status is missing (migration not applied) or enforce is off, nobody sees anything –
+   only operators (app_admins) see a preview with the free accesses and the main switch. */
+const BILLING_FN = SUPABASE_URL + '/functions/v1/billing';
+let billing = null, billingLoadedAt = 0, billingLockShown = false;
+const billMoney = c=>{ c = +c || 0; return (c / 100).toLocaleString(state.settings.lang === 'en' ? 'en-GB' : 'de-DE', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits:2 }) + ' €'; };
+const billDate = ts=>ts ? new Date(ts).toLocaleDateString(state.settings.lang === 'en' ? 'en-GB' : 'de-DE', { day:'numeric', month:'long', year:'numeric' }) : '';
+const billPaid = b=>!!(b && b.paid_until && new Date(b.paid_until) > new Date() && ['active', 'trialing', 'past_due'].includes(b.status));
+const billTrialLeft = b=>b && b.trial_end ? Math.ceil((new Date(b.trial_end) - Date.now()) / 86400e3) : 0;
+const billOn = ()=>!!(billing && billing.enforce);
+async function billingLoad(force){
+  if(!sbUid()) return null;
+  if(!force && billing && Date.now() - billingLoadedAt < 5 * 60e3) return billing;
+  try{ billing = await sbRequest('/rest/v1/rpc/billing_status', { method:'POST', body:{} }); billingLoadedAt = Date.now(); }
+  catch(e){ if(e.status === 404 || e.status === 400) billing = null; } // not set up in the database yet: nothing to show
+  const sm = document.getElementById('settings-modal');
+  if(sm && sm.classList.contains('open')) renderSettingsBilling();
+  return billing;
+}
+function billingAfterSync(){ billingLoad().then(()=>billingLockMaybe()); }
+async function billingCall(action){
+  const tok = await sbAccessToken();
+  const r = await fetch(BILLING_FN, { method:'POST', headers:{ 'apikey':SUPABASE_KEY, 'Authorization':'Bearer ' + tok, 'Content-Type':'application/json' }, body:JSON.stringify({ action }) });
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+async function billingPortal(){
+  const d = t();
+  try{ const j = await billingCall('portal'); if(j.url){ location.href = j.url; return; } uiNotice(d.billNoContract); }
+  catch(e){ uiNotice(d.billError); }
+}
+// the order: price, when payment starts, terms + withdrawal, then on to Stripe (where the order is placed)
+async function billingOrder(){
+  const d = t(), b = await billingLoad(true);
+  if(!b) return;
+  if(billPaid(b)){ uiNotice(d.billAlready); return; }
+  const founder = b.founder_left > 0, left = billTrialLeft(b);
+  const price = billMoney(founder ? b.founder_cents : b.regular_cents);
+  let msg = (founder ? d.billOrderFounder.replace('{n}', b.founder_left) : d.billOrderRegular).replace('{p}', price);
+  msg += '\n\n' + (left > 2 ? d.billStartLater.replace('{date}', billDate(b.trial_end)) : d.billStartNow);
+  msg += '\n\n' + d.billRenew;
+  const html = `<label class="coach-check settings-row"><input type="checkbox" id="bill-c1"><span>${d.billCheckTerms.replace('{terms}', `<a href="#" onclick="legalOpen('billterms');return false;">${d.legal_billterms}</a>`).replace('{wd}', `<a href="#" onclick="legalOpen('withdrawal');return false;">${d.legal_withdrawal}</a>`)}</span></label>
+    <label class="coach-check settings-row"><input type="checkbox" id="bill-c2"><span>${escapeHtml(d.billCheckStart)}</span></label>
+    <p class="settings-note">${escapeHtml(d.billNextStripe)}</p>`;
+  const okBtn = document.getElementById('dialog-ok');
+  const check = ()=>{ const a = document.getElementById('bill-c1'), c = document.getElementById('bill-c2'); okBtn.disabled = !(a && a.checked && c && c.checked); };
+  setTimeout(()=>{ ['bill-c1', 'bill-c2'].forEach(id=>{ const el = document.getElementById(id); if(el) el.onchange = check; }); check(); }, 0);
+  const ok = await uiDialog(msg, { confirm:true, okText:d.billToPay, html });
+  okBtn.disabled = false;
+  document.getElementById('dialog-extra').innerHTML = '';
+  if(ok !== true) return;
+  try{
+    const j = await billingCall('checkout');
+    if(j.already){ await billingLoad(true); uiNotice(d.billAlready); return; }
+    if(j.url) location.href = j.url;
+  }catch(e){ uiNotice(d.billError); }
+}
+// after the test time: one window per app start
+async function billingLockMaybe(){
+  const b = billing;
+  if(!billOn() || !b || b.access || billingLockShown) return;
+  billingLockShown = true;
+  await afterStartNews(()=>{});
+  const d = t();
+  for(;;){
+    const a = await uiDialog(billPaid(b) || b.status === 'past_due' ? d.billLockPastDue : d.billLockText, { confirm:true, okText:d.billBecome, altText:d.billBackup, cancelText:d.billOnlyLook });
+    if(a === 'alt'){ await exportBackup(); continue; }
+    if(a === true) billingOrder();
+    break;
+  }
+}
+// a new account: test or become a member right away
+async function billingWelcome(){
+  const b = await billingLoad(true);
+  if(!billOn() || !b || b.free || b.admin || b.coach || b.coachee || billPaid(b)) return;
+  const d = t();
+  const a = await uiDialog(d.billWelcome.replace('{n}', b.trial_days), { confirm:false, okText:d.billTryFree.replace('{n}', b.trial_days), altText:d.billBecomeNow });
+  if(a === 'alt') await billingOrder();
+}
+// back from Stripe (?billing=ok / ?billing=cancel)
+async function billingHandleReturn(){
+  const m = location.search.match(/[?&]billing=(ok|cancel)/);
+  if(!m) return;
+  try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+  if(m[1] === 'cancel') return;
+  const d = t();
+  for(let i = 0; i < 12; i++){ // Stripe tells the server within seconds
+    await new Promise(r=>setTimeout(r, i ? 2500 : 5000));
+    const b = await billingLoad(true);
+    if(billPaid(b)){ billingLockShown = true; await uiNotice(d.billThanks.replace('{date}', billDate(b.paid_until))); syncNow(); return; }
+  }
+  uiNotice(d.billWait);
+}
+// before deleting the account: a running membership is cancelled first (else Stripe would go on charging)
+async function billingBlocksDelete(){
+  const b = await billingLoad(true);
+  if(!b || !billPaid(b) || b.cancel_at_period_end || b.status === 'canceled') return false;
+  const d = t();
+  if((await uiDialog(d.billDeleteFirst, { confirm:true, okText:d.billCancelBtn })) === true) billingPortal();
+  return true;
+}
+function billingStatusText(b){
+  const d = t();
+  if(b.free) return d.billStFree;
+  if(b.coach && !billPaid(b)) return d.billStCoach;
+  if(b.coachee && !billPaid(b)) return d.billStCoachee;
+  if(billPaid(b)){
+    const kind = b.plan === 'founder' ? d.billFounder : d.billMember;
+    if(b.status === 'past_due') return d.billStPastDue;
+    if(b.cancel_at_period_end) return d.billStCancelled.replace('{date}', billDate(b.paid_until));
+    if(b.status === 'trialing') return d.billStPaidLater.replace('{kind}', kind).replace('{date}', billDate(b.paid_until));
+    return d.billStActive.replace('{kind}', kind).replace('{date}', billDate(b.paid_until));
+  }
+  if(b.admin) return d.billStAdmin;
+  const left = billTrialLeft(b);
+  if(left > 0) return d.billStTrial.replace('{date}', billDate(b.trial_end)).replace('{n}', left);
+  return d.billStOver;
+}
+function renderSettingsBilling(){
+  const sec = document.getElementById('settings-billing-section'), box = document.getElementById('settings-billing');
+  if(!sec || !box) return;
+  const b = billing, d = t();
+  if(!b || !(b.enforce || b.admin)){ sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const founder = b.founder_left > 0;
+  let h = b.enforce ? '' : `<p class="settings-note privacy-draft">${escapeHtml(d.billPreview)}</p>`;
+  h += `<p class="settings-note" style="margin-top:0">${escapeHtml(billingStatusText(b))}</p>`;
+  if(!billPaid(b) && !b.free && !b.coach) h += `<button class="primary-btn settings-row" style="width:100%" onclick="billingOrder()">${escapeHtml(d.billBecomeBtn.replace('{p}', billMoney(founder ? b.founder_cents : b.regular_cents)))}</button>`
+    + (founder ? `<p class="settings-note">${escapeHtml(d.billFounderNote.replace('{n}', b.founder_left).replace('{p}', billMoney(b.regular_cents)))}</p>` : '');
+  if(b.has_customer) h += `<button class="ghost-btn settings-row" style="width:100%" onclick="billingPortal()">${escapeHtml(d.billInvoices)}</button>`;
+  // § 312k BGB: the cancel button, labelled exactly so
+  if(billPaid(b) && !b.cancel_at_period_end) h += `<button class="ghost-btn settings-row" style="width:100%" onclick="billingPortal()">${escapeHtml(d.billCancelBtn)}</button>`;
+  h += `<p class="settings-note"><a href="#" onclick="legalOpen('billterms');return false;">${d.legal_billterms}</a> · <a href="#" onclick="legalOpen('withdrawal');return false;">${d.legal_withdrawal}</a></p>`;
+  if(b.admin) h += `<div class="settings-note" style="margin-top:14px"><strong>${escapeHtml(d.billAdminHead)}</strong></div>
+    <div class="settings-row" style="display:flex;gap:6px;"><input class="small-input" id="bill-free-mail" type="email" placeholder="${escapeHtml(d.billAdminMail)}" style="flex:1;min-width:0;"><button class="ghost-btn" onclick="billingFreeSet(true)">${escapeHtml(d.billAdminAdd)}</button></div>
+    <div id="bill-free-list" class="settings-note"></div>
+    <button class="ghost-btn settings-row" style="width:100%" onclick="billingSwitch()">${escapeHtml(b.enforce ? d.billSwitchOff : d.billSwitchOn)}</button>`;
+  box.innerHTML = h;
+  if(b.admin) billingFreeList();
+}
+async function billingFreeList(){
+  const el = document.getElementById('bill-free-list'); if(!el) return;
+  try{
+    const rows = await sbRequest('/rest/v1/rpc/admin_billing_list', { method:'POST', body:{} }) || [];
+    el.innerHTML = rows.length ? rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><span>${escapeHtml(r.email)}</span><button class="ghost-btn" data-m="${escapeHtml(r.email)}" onclick="billingFreeSet(false, this.dataset.m)">${escapeHtml(t().billAdminRemove)}</button></div>`).join('') : escapeHtml(t().billAdminNone);
+  }catch(e){ el.textContent = ''; }
+}
+async function billingFreeSet(on, mail){
+  const d = t();
+  const m = mail || ((document.getElementById('bill-free-mail') || {}).value || '').trim();
+  if(!m) return;
+  try{ await sbRequest('/rest/v1/rpc/admin_billing_free', { method:'POST', body:{ p_email:m, p_on:on } }); if(on){ const i = document.getElementById('bill-free-mail'); if(i) i.value = ''; } billingFreeList(); }
+  catch(e){ uiNotice(String(e.message || '').indexOf('no_user') >= 0 ? d.billAdminNoUser : d.billError); }
+}
+async function billingSwitch(){
+  const d = t(), on = !(billing && billing.enforce);
+  if((await uiDialog(on ? d.billSwitchOnAsk : d.billSwitchOffAsk, { confirm:true, okText:on ? d.billSwitchOn : d.billSwitchOff })) !== true) return;
+  try{ await sbRequest('/rest/v1/rpc/admin_billing_switch', { method:'POST', body:{ p_enforce:on } }); await billingLoad(true); }
+  catch(e){ uiNotice(d.billError); }
+}
+Object.assign(I18N.de, {
+  setBilling:'Mitgliedschaft', legal_billterms:'Bedingungen der Mitgliedschaft', legal_withdrawal:'Widerrufsbelehrung',
+  billFounder:'Gründungsmitglied', billMember:'Mitglied',
+  billStFree:'Du hast einen Freizugang – für dich ist eWolfe kostenlos.',
+  billStAdmin:'Als Betreiberin hast du immer vollen Zugang.',
+  billStCoach:'Als Coach im Test nutzt du eWolfe kostenlos.',
+  billStCoachee:'Solange du mit deinem Coach verbunden bist, ist eWolfe für dich kostenlos. Endet das Coaching, kannst du Mitglied werden und alles behalten.',
+  billStTrial:'Kostenlose Testzeit bis {date} (noch {n} Tage).',
+  billStOver:'Deine Testzeit ist vorbei. Deine Daten bleiben sicher; speichern kannst du wieder, sobald du Mitglied bist.',
+  billStActive:'{kind} – bezahlt bis {date}. Die Mitgliedschaft verlängert sich automatisch.',
+  billStPaidLater:'{kind} – deine Testzeit läuft noch, bezahlt wird erst danach. Bezahlt bis {date}.',
+  billStCancelled:'Gekündigt – du kannst eWolfe noch bis {date} wie gewohnt nutzen.',
+  billStPastDue:'Die letzte Zahlung hat nicht geklappt. Bitte prüfe deine Zahlungsart unter „Rechnungen und Zahlungsart“.',
+  billBecomeBtn:'Mitglied werden – {p} im Jahr', billBecome:'Mitglied werden', billBecomeNow:'Gleich Mitglied werden',
+  billFounderNote:'Gründungspreis für die ersten 100 – noch {n} Plätze frei. Der Preis bleibt, solange du Mitglied bleibst (später regulär {p} im Jahr).',
+  billInvoices:'Rechnungen und Zahlungsart', billCancelBtn:'Verträge hier kündigen',
+  billOrderFounder:'Mitglied werden: {p} im Jahr als Gründungsmitglied. Dieser Preis bleibt, solange du Mitglied bleibst. (Noch {n} Plätze frei.)',
+  billOrderRegular:'Mitglied werden: {p} im Jahr.',
+  billStartLater:'Deine Testzeit läuft bis {date}. Bezahlt wird erst dann – du verlierst keinen Tag.',
+  billStartNow:'Bezahlt wird ab heute.',
+  billRenew:'Die Mitgliedschaft verlängert sich jedes Jahr automatisch. Du kannst sie jederzeit hier in den Einstellungen kündigen.',
+  billCheckTerms:'Ich habe die {terms} und die {wd} gelesen.',
+  billCheckStart:'Ich möchte, dass meine Mitgliedschaft sofort beginnt. Mir ist bekannt, dass ich bei einem Widerruf für die bis dahin genutzte Zeit anteilig bezahle.',
+  billNextStripe:'Auf der nächsten Seite bezahlst du sicher über unseren Zahlungsdienst Stripe. Dort schließt du die Bestellung zahlungspflichtig ab.',
+  billToPay:'Weiter zur Bezahlung',
+  billAlready:'Du bist schon Mitglied – danke!',
+  billNoContract:'Für dein Konto gibt es noch keinen Vertrag.',
+  billError:'Das hat leider nicht geklappt. Prüfe deine Internetverbindung und versuche es noch einmal.',
+  billLockText:'Deine kostenlose Testzeit ist vorbei.\n\nDeine Daten bleiben sicher in deinem Konto. Ohne Mitgliedschaft kannst du sie weiter ansehen und als Backup sichern, aber nichts Neues mehr in der Cloud speichern.',
+  billLockPastDue:'Deine letzte Zahlung hat nicht geklappt, deshalb ist das Speichern gerade pausiert.\n\nDeine Daten bleiben sicher. Bitte prüfe deine Zahlungsart in den Einstellungen unter „Mitgliedschaft“.',
+  billBackup:'Backup sichern', billOnlyLook:'Nur ansehen',
+  billWelcome:'Willkommen bei eWolfe!\n\nDu kannst eWolfe {n} Tage kostenlos und ohne Zahlungsdaten testen – oder gleich Mitglied werden.',
+  billTryFree:'{n} Tage kostenlos testen',
+  billThanks:'Danke! Du bist jetzt Mitglied. Bezahlt bis {date}.',
+  billWait:'Danke! Deine Zahlung ist unterwegs. Es kann einen Moment dauern, bis die Mitgliedschaft in der App erscheint.',
+  billDeleteFirst:'Du hast eine laufende Mitgliedschaft. Bitte kündige sie zuerst – sonst würde sie weiter abgerechnet. Danach kannst du dein Konto löschen.',
+  billSyncPaused:'Speichern pausiert – Mitgliedschaft nötig (Einstellungen → Mitgliedschaft).',
+  billPreview:'Vorschau nur für Betreiberinnen: Die Mitgliedschaft ist noch nicht eingeschaltet. Alle können wie bisher kostenlos speichern.',
+  billAdminHead:'Freizugänge (Familie, Testerinnen)', billAdminMail:'E-Mail des Kontos', billAdminAdd:'Hinzufügen', billAdminRemove:'Entfernen',
+  billAdminNone:'Noch keine Freizugänge.', billAdminNoUser:'Zu dieser E-Mail gibt es kein Konto.',
+  billSwitchOn:'Mitgliedschaft einschalten', billSwitchOff:'Mitgliedschaft ausschalten',
+  billSwitchOnAsk:'Mitgliedschaft wirklich einschalten?\n\nAb jetzt brauchen alle ohne Freizugang nach der Testzeit eine Mitgliedschaft, um zu speichern. Bestehende Konten bekommen ihre Testzeit ab heute.\n\nNur einschalten, wenn Stripe live eingerichtet ist und die Rechtstexte fertig sind.',
+  billSwitchOffAsk:'Mitgliedschaft ausschalten? Dann können wieder alle kostenlos speichern. Laufende Abos bei Stripe bleiben davon unberührt.'
+});
+Object.assign(I18N.en, {
+  setBilling:'Membership', legal_billterms:'Membership terms', legal_withdrawal:'Right of withdrawal',
+  billFounder:'Founding member', billMember:'Member',
+  billStFree:'You have free access – eWolfe is free for you.',
+  billStAdmin:'As an operator you always have full access.',
+  billStCoach:'As a coach in the test you use eWolfe for free.',
+  billStCoachee:'As long as you are connected with your coach, eWolfe is free for you. When the coaching ends, you can become a member and keep everything.',
+  billStTrial:'Free test time until {date} ({n} days left).',
+  billStOver:'Your test time is over. Your data stays safe; you can save again as soon as you are a member.',
+  billStActive:'{kind} – paid until {date}. The membership renews automatically.',
+  billStPaidLater:'{kind} – your test time is still running, payment starts after it. Paid until {date}.',
+  billStCancelled:'Cancelled – you can use eWolfe as usual until {date}.',
+  billStPastDue:'The last payment did not go through. Please check your payment method under "Invoices and payment method".',
+  billBecomeBtn:'Become a member – {p} a year', billBecome:'Become a member', billBecomeNow:'Become a member now',
+  billFounderNote:'Founding price for the first 100 – {n} places left. The price stays as long as you remain a member (later {p} a year).',
+  billInvoices:'Invoices and payment method', billCancelBtn:'Cancel contracts here',
+  billOrderFounder:'Become a member: {p} a year as a founding member. This price stays as long as you remain a member. ({n} places left.)',
+  billOrderRegular:'Become a member: {p} a year.',
+  billStartLater:'Your test time runs until {date}. Payment only starts then – you lose no day.',
+  billStartNow:'Payment starts today.',
+  billRenew:'The membership renews every year automatically. You can cancel it at any time here in the settings.',
+  billCheckTerms:'I have read the {terms} and the {wd}.',
+  billCheckStart:'I want my membership to start right away. I know that if I withdraw, I pay for the time used until then.',
+  billNextStripe:'On the next page you pay securely with our payment service Stripe. There you place the order with an obligation to pay.',
+  billToPay:'Continue to payment',
+  billAlready:'You are already a member – thank you!',
+  billNoContract:'There is no contract for your account yet.',
+  billError:'That did not work. Check your internet connection and try again.',
+  billLockText:'Your free test time is over.\n\nYour data stays safe in your account. Without a membership you can still look at it and save a backup, but nothing new is saved in the cloud.',
+  billLockPastDue:'Your last payment did not go through, so saving is paused for now.\n\nYour data stays safe. Please check your payment method in the settings under "Membership".',
+  billBackup:'Save a backup', billOnlyLook:'Only look',
+  billWelcome:'Welcome to eWolfe!\n\nYou can test eWolfe for {n} days for free and without payment details – or become a member right away.',
+  billTryFree:'Test {n} days for free',
+  billThanks:'Thank you! You are a member now. Paid until {date}.',
+  billWait:'Thank you! Your payment is on its way. It may take a moment until the membership shows in the app.',
+  billDeleteFirst:'You have a running membership. Please cancel it first – otherwise it would go on being charged. Then you can delete your account.',
+  billSyncPaused:'Saving paused – membership needed (Settings → Membership).',
+  billPreview:'Preview for operators only: the membership is not switched on yet. Everybody can save for free as before.',
+  billAdminHead:'Free accesses (family, testers)', billAdminMail:'E-mail of the account', billAdminAdd:'Add', billAdminRemove:'Remove',
+  billAdminNone:'No free accesses yet.', billAdminNoUser:'There is no account with this e-mail.',
+  billSwitchOn:'Switch membership on', billSwitchOff:'Switch membership off',
+  billSwitchOnAsk:'Really switch the membership on?\n\nFrom now on everybody without free access needs a membership after the test time to save. Existing accounts get their test time from today.\n\nOnly switch on when Stripe is set up live and the legal texts are ready.',
+  billSwitchOffAsk:'Switch the membership off? Then everybody can save for free again. Running subscriptions at Stripe are not affected.'
+});
+const BILLING_TERMS = {
+de:`<p class="privacy-draft">Entwurf – vor dem Start von einer Anwältin / einem Anwalt oder einem Rechtstext-Dienst prüfen und ergänzen lassen.</p>
+<h3>1. Vertragspartner</h3>
+<p>Die Mitgliedschaft schließt du mit der eWolfe GbR (Anschrift siehe Impressum). Die Bezahlung wickelt der Zahlungsdienst Stripe für uns ab.</p>
+<h3>2. Testzeit</h3>
+<p>Nach dem Anlegen deines Kontos kannst du eWolfe 14 Tage kostenlos und ohne Angabe von Zahlungsdaten testen. Die Testzeit endet von selbst; es entsteht kein Vertrag und keine Zahlungspflicht.</p>
+<h3>3. Leistung und Preis</h3>
+<p>Mit der Mitgliedschaft kannst du alle Funktionen von eWolfe nutzen und deine Daten in deinem Konto speichern und zwischen deinen Geräten abgleichen. Der Preis beträgt [29 €] im Jahr für Gründungsmitglieder (die ersten [100] Mitglieder; der Preis bleibt, solange die Mitgliedschaft ohne Unterbrechung besteht) und [39,99 €] im Jahr regulär. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. [Bei Änderung der Steuerlage anpassen.]</p>
+<h3>4. Bezahlung</h3>
+<p>Der Jahresbeitrag wird im Voraus fällig. Wer während der Testzeit Mitglied wird, zahlt erst zum Ende der Testzeit. Die Rechnung erhältst du per E-Mail.</p>
+<h3>5. Laufzeit und Kündigung</h3>
+<p>Die Mitgliedschaft läuft zunächst ein Jahr und verlängert sich danach automatisch. [Rechtlich prüfen: Nach der ersten Laufzeit muss eine Kündigung jederzeit mit einer Frist von höchstens einem Monat möglich sein (§ 309 Nr. 9 BGB); ggf. anteilige Erstattung regeln.] Du kündigst jederzeit in der App unter Einstellungen → Mitgliedschaft → „Verträge hier kündigen“. Nach dem Ende kannst du deine Daten weiter ansehen und als Backup herunterladen; gelöscht wird nichts.</p>
+<h3>6. Widerruf</h3>
+<p>Dir steht ein gesetzliches Widerrufsrecht zu. Einzelheiten stehen in der Widerrufsbelehrung.</p>`,
+en:`<p class="privacy-draft">Draft – to be checked and completed by a lawyer or a legal text service before the start.</p>
+<h3>1. Contract partner</h3>
+<p>You make the membership contract with eWolfe GbR (address in the imprint). Payment is handled for us by the payment service Stripe.</p>
+<h3>2. Test time</h3>
+<p>After creating your account you can test eWolfe for 14 days for free and without payment details. The test time ends by itself; there is no contract and nothing to pay.</p>
+<h3>3. Service and price</h3>
+<p>With the membership you can use all features of eWolfe and save your data in your account and sync it between your devices. The price is [29 €] a year for founding members (the first [100] members; the price stays as long as the membership continues without a break) and [39.99 €] a year regularly. No VAT is charged according to § 19 UStG.</p>
+<h3>4. Payment</h3>
+<p>The yearly fee is due in advance. Whoever becomes a member during the test time pays only when the test time ends. You receive the invoice by e-mail.</p>
+<h3>5. Term and cancellation</h3>
+<p>The membership first runs for one year and then renews automatically. You can cancel at any time in the app under Settings → Membership → "Cancel contracts here". After the end you can still look at your data and download it as a backup; nothing is deleted.</p>
+<h3>6. Withdrawal</h3>
+<p>You have a legal right of withdrawal. Details are in the right of withdrawal.</p>`
+};
+const WITHDRAWAL = {
+de:`<p class="privacy-draft">Entwurf / Platzhalter – die endgültige Widerrufsbelehrung (mit Muster-Widerrufsformular) bitte von einer Anwältin / einem Anwalt oder einem Rechtstext-Dienst übernehmen.</p>
+<h3>Widerrufsrecht</h3>
+<p>Du hast das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+<p>Um dein Widerrufsrecht auszuüben, musst du uns (eWolfe GbR, Anschrift und E-Mail siehe Impressum) mittels einer eindeutigen Erklärung (z. B. eine E-Mail) über deinen Entschluss informieren, diesen Vertrag zu widerrufen.</p>
+<h3>Folgen des Widerrufs</h3>
+<p>Wenn du diesen Vertrag widerrufst, zahlen wir dir alle Zahlungen, die wir von dir erhalten haben, unverzüglich und spätestens binnen vierzehn Tagen zurück, über dasselbe Zahlungsmittel. Hast du verlangt, dass die Mitgliedschaft während der Widerrufsfrist beginnt, zahlst du einen angemessenen Betrag für den Anteil bis zu deinem Widerruf.</p>
+<p>[Muster-Widerrufsformular ergänzen.]</p>`,
+en:`<p class="privacy-draft">Draft / placeholder – please take the final text (with the model withdrawal form) from a lawyer or a legal text service.</p>
+<h3>Right of withdrawal</h3>
+<p>You have the right to withdraw from this contract within fourteen days without giving any reason. The withdrawal period is fourteen days from the day the contract was made.</p>
+<p>To exercise it, inform us (eWolfe GbR, address and e-mail in the imprint) by a clear statement (e.g. an e-mail) of your decision to withdraw from this contract.</p>
+<h3>Effects of withdrawal</h3>
+<p>If you withdraw, we refund all payments received from you without undue delay and at the latest within fourteen days, using the same means of payment. If you asked for the membership to start during the withdrawal period, you pay a reasonable amount for the part up to your withdrawal.</p>`
+};
 function syncInit(){
   sbLoadSession();
   e2eLoad();
   syncHandleAuthLink();
+  billingHandleReturn(); // 2.34.0: back from Stripe
   document.getElementById('sync-btn').onclick = openSettings;
   if(sbSession){
     syncSet('idle');

@@ -13,7 +13,8 @@ Der Nutzer ist kein Entwickler. Erkläre Schritte einfach und auf Deutsch.
 eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hilfe (Betreiber: eWolfe GbR). Nie als Werk einer einzelnen
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
-## Übergabe – Stand 12.12.2026 (Version 2.33.0 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live) – zuerst lesen
+## Übergabe – Stand 14.12.2026 (Version 2.34.0 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live, `billing` vorbereitet, NICHT eingespielt) – zuerst lesen
+- **2.34.0 (14.12.2026) Mitgliedschaft mit Stripe vorbereitet:** Sperre in der Datenbank (Schalter `billing_config.enforce`, aus), Funktion `billing`, App-Teile; Coaches + verbundene Coachees kostenlos. Erst nach Stripe-Vertrag, Rechtstexten und Ja der Nutzerin einspielen – Ablauf in `Ausgang/Bezahlung mit Stripe (14.12.2026)/`. Einzelheiten in `VERSIONEN.md`.
 - **2.30.0 (13.12.2026):** Ältestenrat „App einfacher machen“ (`Ausgang/App-Analyse vereinfachen (12.12.2026)/`), alle sechs Punkte erledigt (2.30.0–2.33.0; Punkt 5 galt schon seit 2.23.0, nur Sync-Hinweis wartet jetzt): ein Löschknopf fürs Tagebuch, neues Lebensrad nur über den Knopf unter dem Rad (altes `eval-modal` weg), Ziele/Ereignisse nur auf der Ziele-Seite bearbeiten (Bereichsfenster zeigt nur an, neues Ereignis-Fenster). neues Tagebuch mit einer Frage geführt/leer (Notizbuch/Format in den Einstellungen, solange leer; Wunsch der Nutzerin 2.32.1). Punkt 6 (2.33.0): Raum/Schlicht nur unter dem Regal, Lebensfreude „noch offen“. **Als Nächstes laut Rat:** vorher 3 Personen × 5 Aufgaben auf dem iPad testen. Adventstischchen 30 % kleiner, weiter links (2.29.1/2.29.2).
 - **2.29.0 (12.12.2026):** Adventskranz auf einem Tischchen links neben dem Regal (1. Advent bis 20.12., dann der Baum), Tisch + Kranz in einem Bild (`img/rl2|mw2/advent-table-1…4`), Lady und Gentleman gleich. Einzelheiten in `VERSIONEN.md`.
 - **Neu (7.–12.12.2026):** Coach-Bereich groß mit gegliederten Themen (2.26.x); **Aufgaben vom Coach** (2.27.0–2.28.1): Coach gibt Aufgaben mit,
@@ -120,7 +121,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 - Veröffentlicht über **GitHub Pages** aus diesem Repository (Branch `main`, Ordner `/`):
   https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 - Ein Commit + Push auf `main` ist die Veröffentlichung; nach 1–2 Minuten ist es live.
-- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.33.0`) und `APP_BUILD` anpassen.
+- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.34.0`) und `APP_BUILD` anpassen.
   Die Version steht unten in der App.
 
 - Gelöschte Lebensräder: Grabstein `b:<bereich>:<ts>` in `state.geloescht`.
