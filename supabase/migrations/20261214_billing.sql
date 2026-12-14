@@ -10,7 +10,7 @@ create table if not exists public.billing_config (
   launch_at timestamptz,                           -- accounts older than this get their test time from this day on
   founder_limit int not null default 100,          -- founding members (first N)
   founder_cents int not null default 2900,         -- 29,00 € a year
-  regular_cents int not null default 3999,         -- 39,99 € a year (proposal)
+  regular_cents int not null default 4900,         -- 49 € a year (decided 14.12.2026)
   grace_days int not null default 3                -- a failed renewal: Stripe tries again, access stays this long
 );
 insert into public.billing_config (id) values (1) on conflict (id) do nothing;
