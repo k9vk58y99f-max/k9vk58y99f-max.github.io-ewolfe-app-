@@ -6,7 +6,7 @@
 create table if not exists public.billing_config (
   id int primary key default 1 check (id = 1),
   enforce boolean not null default false,          -- false: everybody may write, nothing is shown
-  trial_days int not null default 14,              -- free test time after the account was made
+  trial_days int not null default 7,               -- free test time after the account was made (15.12.2026: 7 days for now, later 14 – one update of billing_config)
   launch_at timestamptz,                           -- accounts older than this get their test time from this day on
   founder_limit int not null default 100,          -- founding members (first N)
   founder_cents int not null default 3900,         -- 39 € a year (14.12.2026; guests of the presentation: 29 € through a Stripe promotion code)
@@ -23,6 +23,11 @@ create table if not exists public.billing_free (
   created_at timestamptz not null default now()
 );
 alter table public.billing_free enable row level security; -- no policy
+-- 15.12.2026 (decision of the user): every account made before the presentation of 14.12.2026 stays free (family, testers, early users);
+-- accounts from 14.12.2026 on (the guests) get the test time. Fixed date, so running this again changes nothing.
+insert into public.billing_free (user_id, note)
+  select u.id, 'Konto vor dem 14.12.2026 – bleibt frei' from auth.users u where u.created_at < timestamptz '2026-12-14 00:00 Europe/Berlin'
+  on conflict (user_id) do nothing;
 
 -- 3) the membership as Stripe reports it (written only by the edge function with the service key)
 create table if not exists public.subscriptions (

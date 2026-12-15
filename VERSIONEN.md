@@ -1414,7 +1414,7 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     - Klapp-Kasten „Worauf das Rad beruht“ auf der Persönlichkeits-Seite (`personaBasisHtml`, I18N `basisTitle/basisShort/basisText`): Big Five, zehn Teile nach DeYoung, Quilty & Peterson 2007, 100 Aussagen der BFAS aus dem IPIP (frei nutzbar, deutsche Fassung eWolfe), sechs Stufen ohne Mitte, kein klinischer Test.
     - `PERSONA_REPEAT_MONTHS = 18`: „Test wiederholen“ erst 18 Monate nach dem letzten Test (Seite + Ergebnisfenster), sonst Hinweis `repeatLater` mit Datum und „Vergleichen angedacht, aber noch nicht gebaut“. `PERSONA_COMPARE = false` blendet „Vergleichen mit“ aus (auch beim Coach); Code bleibt für später. Angefangene Durchgänge lassen sich weiter beenden.
     - Test `scratchpad/t2350.py` (Chromium + WebKit, alles ok) → Kopie in `eWolfe-Skripte/t2350-persoenlichkeit.py`.
-    - Coach-Test-Codes vom 14.12.: `CA75H-URPV`, `CV74V-TZCJ` (je 10 Plätze, 1 Monat ab Einlösen + 14 Tage Schonfrist, einlösbar bis 13.01.2027); Anleitungen in `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
+    - Coach-Test-Codes vom 14.12.: `CA75H-URPV`, `CV74V-TZCJ` (je 10 Plätze, 1 Monat ab Einlösen + 14 Tage Schonfrist, einlösbar bis 13.01.2027, am 15.12.2026 verlängert bis 15.01.2027); Anleitungen in `Ausgang/Coach-Test – Anleitungen (14.12.2026)/`.
 - **Noch offen (Datenschutz):** Speicher-Erinnerung (80 %/90 %), verschlüsseltes Backup + monatliche Erinnerung, Fotos einzeln
   im Supabase-Speicher; Platzhalter der Datenschutzerklärung füllen und rechtlich prüfen lassen; AVV und SMTP bei Supabase.
 
@@ -1560,3 +1560,8 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     - **Geteilte Impulskarte ohne weißen Rand:** die Rahmen sind teils durchsichtig (Mystery neben der goldenen Spitze und in den Ecken, Lady runde Ecken);
       `impulseShare` legt die Karte auf eine volle Fläche (Mystery `#24224f`, sonst `CARD_PAPER`). Die Karte im Tagebuch bleibt wie bisher.
     - Tests `eWolfe-Skripte/t2360.py` (Chromium + WebKit, alles ok) und `t2360-karte-teilen.py` (alle drei Designs, 0 durchsichtige Pixel).
+- **2.36.1 (15.12.2026) Testzeit 7 Tage, alte Konten frei** (Entscheidung der Nutzerin, Migration `billing` weiter NICHT eingespielt).
+    - `20261214_billing.sql`: `trial_days` Standard 7 (später 14 per `update billing_config set trial_days = 14`); alle Konten mit `created_at` vor 14.12.2026 00:00 (Berlin)
+      kommen beim Einspielen in `billing_free` („Konto vor dem 14.12.2026 – bleibt frei“; am 15.12. 14 Konten, keins danach). Probe in einer zurückgenommenen Transaktion: frei=14, Testtage 7, alle 14 mit Zugang.
+    - App: Bedingungen der Mitgliedschaft nennen die Testtage vom Server (`{trialDays}` in `BILLING_TERMS`, ersetzt in `legalOpen`, ohne Server 7). Test `eWolfe-Skripte/t2361.py` (Chromium + WebKit ok).
+    - Sperrbildschirm: der Balken blieb auf dem iPhone stehen (Bildschirmfoto der Nutzerin, „0:01“ bei „noch 4:35“) – `timerMedia` meldet die Position jetzt jede Sekunde neu (`t2360.py` prüft es).

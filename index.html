@@ -2951,7 +2951,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.36.0';
+const APP_VERSION = '2.36.1';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -5432,8 +5432,11 @@ function timerMedia(){
       try{ ms.setActionHandler('stop', ()=>timerStop()); }catch(e){}
     } else if(ms.metadata.artist !== text) ms.metadata.artist = text;
     ms.playbackState = r.pausedAt ? 'paused' : 'playing';
-    if(r.len > 0 && (r.mediaPos == null || r.mediaPaused !== !!r.pausedAt || Math.abs(done - r.mediaPos - (r.pausedAt ? 0 : (now - r.mediaAt) / 1000)) > 2)){
-      r.mediaPos = done; r.mediaAt = now; r.mediaPaused = !!r.pausedAt;
+    // 2.36.1: the iPhone does not move the bar by itself (seen 15.12.2026: "0:01" stayed while the time left went on) – so the position
+    // is sent again every second, like the time left
+    const sec = Math.floor(done);
+    if(r.len > 0 && (r.mediaPos == null || r.mediaPaused !== !!r.pausedAt || sec !== r.mediaPos)){
+      r.mediaPos = sec; r.mediaPaused = !!r.pausedAt;
       try{ ms.setPositionState({ duration:r.len, position:done, playbackRate:1 }); }catch(e){}
     }
   }catch(e){}
@@ -13584,7 +13587,7 @@ function legalOpen(kind){
   const d = t(), en = state.settings.lang === 'en' ? 'en' : 'de';
   const src = kind === 'imprint' ? IMPRINT : kind === 'terms' ? TERMS : kind === 'billterms' ? BILLING_TERMS : kind === 'withdrawal' ? WITHDRAWAL : PRIVACY;
   document.getElementById('privacy-title').textContent = kind === 'privacy' ? d.privacyTitle : d['legal_' + kind];
-  document.getElementById('privacy-body').innerHTML = src[en];
+  document.getElementById('privacy-body').innerHTML = src[en].replace(/\{trialDays\}/g, (billing && billing.trial_days) || 7); // 2.36.1: the test time as the server has it (7 days from 15.12.2026)
   { const pm = document.getElementById('privacy-modal'); if(document.getElementById('dialog-modal').classList.contains('open')) pm.style.setProperty('z-index', '700', 'important'); else pm.style.removeProperty('z-index'); } // 2.34.0: a link inside a dialog (order window) opens above it
   openModal('privacy-modal');
   const sc = document.querySelector('#privacy-modal .modal'); if(sc) sc.scrollTop = 0;
@@ -13950,7 +13953,7 @@ de:`<p class="privacy-draft">Entwurf – vor dem Start von einer Anwältin / ein
 <h3>1. Vertragspartner</h3>
 <p>Die Mitgliedschaft schließt du mit der eWolfe GbR (Anschrift siehe Impressum). Die Bezahlung wickelt der Zahlungsdienst Stripe für uns ab.</p>
 <h3>2. Testzeit</h3>
-<p>Nach dem Anlegen deines Kontos kannst du eWolfe 14 Tage kostenlos und ohne Angabe von Zahlungsdaten testen. Die Testzeit endet von selbst; es entsteht kein Vertrag und keine Zahlungspflicht.</p>
+<p>Nach dem Anlegen deines Kontos kannst du eWolfe {trialDays} Tage kostenlos und ohne Angabe von Zahlungsdaten testen. Die Testzeit endet von selbst; es entsteht kein Vertrag und keine Zahlungspflicht.</p>
 <h3>3. Leistung und Preis</h3>
 <p>Mit der Mitgliedschaft kannst du alle Funktionen von eWolfe nutzen und deine Daten in deinem Konto speichern und zwischen deinen Geräten abgleichen. Der Preis beträgt [39 €] im Jahr für Gründungsmitglieder (die ersten [100] Mitglieder; der Preis bleibt, solange die Mitgliedschaft ohne Unterbrechung besteht) und [49 €] im Jahr regulär. Mit einem Aktionscode kann ein niedrigerer Preis gelten; er gilt dann ebenfalls, solange die Mitgliedschaft ohne Unterbrechung besteht. Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. [Bei Änderung der Steuerlage anpassen.]</p>
 <h3>4. Bezahlung</h3>
@@ -13963,7 +13966,7 @@ en:`<p class="privacy-draft">Draft – to be checked and completed by a lawyer o
 <h3>1. Contract partner</h3>
 <p>You make the membership contract with eWolfe GbR (address in the imprint). Payment is handled for us by the payment service Stripe.</p>
 <h3>2. Test time</h3>
-<p>After creating your account you can test eWolfe for 14 days for free and without payment details. The test time ends by itself; there is no contract and nothing to pay.</p>
+<p>After creating your account you can test eWolfe for {trialDays} days for free and without payment details. The test time ends by itself; there is no contract and nothing to pay.</p>
 <h3>3. Service and price</h3>
 <p>With the membership you can use all features of eWolfe and save your data in your account and sync it between your devices. The price is [39 €] a year for founding members (the first [100] members; the price stays as long as the membership continues without a break) and [49 €] a year regularly. With a promotion code a lower price may apply; it then also stays as long as the membership continues without a break. No VAT is charged according to § 19 UStG.</p>
 <h3>4. Payment</h3>
