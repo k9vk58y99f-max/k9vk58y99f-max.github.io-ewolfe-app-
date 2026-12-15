@@ -2951,7 +2951,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.36.1';
+const APP_VERSION = '2.36.2';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -13784,7 +13784,7 @@ async function billingBlocksDelete(){
 }
 function billingStatusText(b){
   const d = t();
-  if(b.free) return d.billStFree;
+  if(b.free) return b.free_until ? d.billStFreeUntil.replace('{date}', billDate(new Date(new Date(b.free_until).getTime() - 1000))) : d.billStFree;
   if(b.coach && !billPaid(b)) return d.billStCoach;
   if(b.coachee && !billPaid(b)) return d.billStCoachee;
   if(billCoachingEnded(b) && !billPaid(b) && !(b.trial_end && new Date(b.trial_end) > new Date(b.coachee_until))) return d.billStCoachingEnded.replace('{date}', billDate(b.coachee_until));
@@ -13809,14 +13809,19 @@ function renderSettingsBilling(){
   const founder = b.founder_ever || b.founder_left > 0, myCents = founder ? Math.max(b.founder_cents - (b.coupon_off_cents || 0), 0) : b.regular_cents;
   let h = b.enforce ? '' : `<p class="settings-note privacy-draft">${escapeHtml(d.billPreview)}</p>`;
   h += `<p class="settings-note" style="margin-top:0">${escapeHtml(billingStatusText(b))}</p>`;
-  if(!billPaid(b) && !b.free && !b.coach) h += `<button class="primary-btn settings-row" style="width:100%" onclick="billingOrder()">${escapeHtml(d.billBecomeBtn.replace('{p}', billMoney(myCents)))}</button>`
+  if(!billPaid(b) && (!b.free || b.free_until) && !b.coach) h += `<button class="primary-btn settings-row" style="width:100%" onclick="billingOrder()">${escapeHtml(d.billBecomeBtn.replace('{p}', billMoney(myCents)))}</button>`
     + (b.founder_ever ? `<p class="settings-note">${escapeHtml(d.billFounderKeep)}</p>` : founder ? `<p class="settings-note">${escapeHtml(d.billFounderNote.replace('{n}', b.founder_left).replace('{p}', billMoney(b.regular_cents)))}</p>` : '');
   if(b.has_customer) h += `<button class="ghost-btn settings-row" style="width:100%" onclick="billingPortal()">${escapeHtml(d.billInvoices)}</button>`;
   // § 312k BGB: the cancel button, labelled exactly so
   if(billPaid(b) && !b.cancel_at_period_end) h += `<button class="ghost-btn settings-row" style="width:100%" onclick="billingPortal()">${escapeHtml(d.billCancelBtn)}</button>`;
   h += `<p class="settings-note"><a href="#" onclick="legalOpen('billterms');return false;">${d.legal_billterms}</a> · <a href="#" onclick="legalOpen('withdrawal');return false;">${d.legal_withdrawal}</a></p>`;
   if(b.admin) h += `<div class="settings-note" style="margin-top:14px"><strong>${escapeHtml(d.billAdminHead)}</strong></div>
-    <div class="settings-row" style="display:flex;gap:6px;"><input class="small-input" id="bill-free-mail" type="email" placeholder="${escapeHtml(d.billAdminMail)}" style="flex:1;min-width:0;"><button class="ghost-btn" onclick="billingFreeSet(true)">${escapeHtml(d.billAdminAdd)}</button></div>
+    <div class="settings-row" style="display:flex;flex-direction:column;gap:6px;">
+      <input class="small-input" id="bill-free-mail" type="email" placeholder="${escapeHtml(d.billAdminMail)}" autocomplete="off">
+      <input class="small-input" id="bill-free-note" type="text" maxlength="80" placeholder="${escapeHtml(d.billAdminNote)}" autocomplete="off">
+      <label style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span>${escapeHtml(d.billAdminUntil)}</span><input class="small-input" id="bill-free-until" type="date" style="flex:1;min-width:140px;"></label>
+      <span class="settings-note" style="margin:0">${escapeHtml(d.billAdminUntilHint)}</span>
+      <button class="ghost-btn" onclick="billingFreeSet(true)">${escapeHtml(d.billAdminAdd)}</button></div>
     <div id="bill-free-list" class="settings-note"></div>
     <button class="ghost-btn settings-row" style="width:100%" onclick="billingSwitch()">${escapeHtml(b.enforce ? d.billSwitchOff : d.billSwitchOn)}</button>`;
   box.innerHTML = h;
@@ -13826,14 +13831,20 @@ async function billingFreeList(){
   const el = document.getElementById('bill-free-list'); if(!el) return;
   try{
     const rows = await sbRequest('/rest/v1/rpc/admin_billing_list', { method:'POST', body:{} }) || [];
-    el.innerHTML = rows.length ? rows.map(r=>`<div style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><span>${escapeHtml(r.email)}</span><button class="ghost-btn" data-m="${escapeHtml(r.email)}" onclick="billingFreeSet(false, this.dataset.m)">${escapeHtml(t().billAdminRemove)}</button></div>`).join('') : escapeHtml(t().billAdminNone);
+    // 2.36.2: note and end of each free access ("for good", "until …", "ended on …")
+    const d = t(), when = r=>!r.free_until ? d.billAdminForGood : (new Date(r.free_until) > new Date() ? d.billAdminUntilDate : d.billAdminEnded).replace('{date}', billDate(new Date(new Date(r.free_until).getTime() - 1000)));
+    el.innerHTML = rows.length ? rows.map(r=>`<div class="bill-free-row" style="display:flex;justify-content:space-between;gap:6px;align-items:center;"><span>${escapeHtml(r.email)}<br><small style="opacity:.75">${r.note ? escapeHtml(r.note) + ' · ' : ''}${escapeHtml(when(r))}</small></span><button class="ghost-btn" data-m="${escapeHtml(r.email)}" onclick="billingFreeSet(false, this.dataset.m)">${escapeHtml(t().billAdminRemove)}</button></div>`).join('') : escapeHtml(t().billAdminNone);
   }catch(e){ el.textContent = ''; }
 }
 async function billingFreeSet(on, mail){
   const d = t();
   const m = mail || ((document.getElementById('bill-free-mail') || {}).value || '').trim();
   if(!m) return;
-  try{ await sbRequest('/rest/v1/rpc/admin_billing_free', { method:'POST', body:{ p_email:m, p_on:on } }); if(on){ const i = document.getElementById('bill-free-mail'); if(i) i.value = ''; } billingFreeList(); }
+  const v = id=>((document.getElementById(id) || {}).value || '').trim();
+  const body = on && !mail ? { p_email:m, p_on:true, p_note:v('bill-free-note') || null, p_until:v('bill-free-until') || null } : { p_email:m, p_on:on };
+  const today = (x=>x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'))(new Date());
+  if(body.p_until && body.p_until < today){ uiNotice(d.billAdminPast); return; }
+  try{ await sbRequest('/rest/v1/rpc/admin_billing_free', { method:'POST', body }); if(on) ['bill-free-mail', 'bill-free-note', 'bill-free-until'].forEach(id=>{ const i = document.getElementById(id); if(i) i.value = ''; }); billingFreeList(); }
   catch(e){ uiNotice(String(e.message || '').indexOf('no_user') >= 0 ? d.billAdminNoUser : d.billError); }
 }
 async function billingSwitch(){
@@ -13845,7 +13856,9 @@ async function billingSwitch(){
 Object.assign(I18N.de, {
   setBilling:'Mitgliedschaft', legal_billterms:'Bedingungen der Mitgliedschaft', legal_withdrawal:'Widerrufsbelehrung',
   billFounder:'Gründungsmitglied', billMember:'Mitglied',
-  billStFree:'Du hast einen Freizugang – für dich ist eWolfe kostenlos.',
+  billStFree:'Du hast einen Freizugang – für dich ist eWolfe kostenlos.', billStFreeUntil:'Du hast einen Freizugang bis zum {date} – bis dahin ist eWolfe für dich kostenlos.',
+  billAdminNote:'Notiz, z. B. Mitarbeiterin, Tester (optional)', billAdminUntil:'Frei bis', billAdminUntilHint:'Ohne Datum bleibt der Freizugang dauerhaft. Mit Datum endet er nach diesem Tag von selbst.',
+  billAdminForGood:'dauerhaft', billAdminUntilDate:'bis {date}', billAdminEnded:'abgelaufen am {date}', billAdminPast:'Das Datum liegt in der Vergangenheit.',
   billStAdmin:'Als Betreiberin hast du immer vollen Zugang.',
   billStCoach:'Als Coach im Test nutzt du eWolfe kostenlos.',
   billStCoachee:'Solange du mit deinem Coach verbunden bist, ist eWolfe für dich kostenlos. Endet das Coaching, kannst du Mitglied werden und alles behalten.',
@@ -13898,7 +13911,9 @@ Object.assign(I18N.de, {
 Object.assign(I18N.en, {
   setBilling:'Membership', legal_billterms:'Membership terms', legal_withdrawal:'Right of withdrawal',
   billFounder:'Founding member', billMember:'Member',
-  billStFree:'You have free access – eWolfe is free for you.',
+  billStFree:'You have free access – eWolfe is free for you.', billStFreeUntil:'You have free access until {date} – until then eWolfe is free for you.',
+  billAdminNote:'Note, e.g. staff, tester (optional)', billAdminUntil:'Free until', billAdminUntilHint:'Without a date the free access stays for good. With a date it ends by itself after that day.',
+  billAdminForGood:'for good', billAdminUntilDate:'until {date}', billAdminEnded:'ended on {date}', billAdminPast:'This date is in the past.',
   billStAdmin:'As an operator you always have full access.',
   billStCoach:'As a coach in the test you use eWolfe for free.',
   billStCoachee:'As long as you are connected with your coach, eWolfe is free for you. When the coaching ends, you can become a member and keep everything.',

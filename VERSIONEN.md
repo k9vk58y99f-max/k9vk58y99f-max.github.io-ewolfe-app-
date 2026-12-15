@@ -1565,3 +1565,9 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
       kommen beim Einspielen in `billing_free` („Konto vor dem 14.12.2026 – bleibt frei“; am 15.12. 14 Konten, keins danach). Probe in einer zurückgenommenen Transaktion: frei=14, Testtage 7, alle 14 mit Zugang.
     - App: Bedingungen der Mitgliedschaft nennen die Testtage vom Server (`{trialDays}` in `BILLING_TERMS`, ersetzt in `legalOpen`, ohne Server 7). Test `eWolfe-Skripte/t2361.py` (Chromium + WebKit ok).
     - Sperrbildschirm: der Balken blieb auf dem iPhone stehen (Bildschirmfoto der Nutzerin, „0:01“ bei „noch 4:35“) – `timerMedia` meldet die Position jetzt jede Sekunde neu (`t2360.py` prüft es).
+- **2.36.2 (15.12.2026) Freizugang mit Notiz und Enddatum** (Wunsch der Nutzerin: Testerinnen, Mitarbeitende; Migration `billing` weiter NICHT eingespielt).
+    - DB: `billing_free.free_until` (null = dauerhaft), `ew_free_ok()` (zählt nur bis zum Ende), `admin_billing_free(p_email, p_on, p_note, p_until date)` = frei einschließlich dieses Tages (Berlin),
+      `admin_billing_list()` liefert `free_until`, `billing_status` liefert `free_until`. Alte Signaturen werden vorher gelöscht. Funktion `billing`: Testzeit bei Stripe reicht auch bis `free_until` (früh Mitglied werden kostet nichts doppelt).
+    - App (Einstellungen → Mitgliedschaft, nur Betreiberinnen): Felder E-Mail, Notiz, „Frei bis“ (leer = dauerhaft); Liste „Notiz · dauerhaft / bis … / abgelaufen am …“; Datum in der Vergangenheit wird abgelehnt.
+      Person mit Enddatum sieht „Freizugang bis zum …“ und kann schon Mitglied werden; nach dem Ende gilt die normale Regel.
+    - Tests: `Mitgliedschaft/t2362-freizugang-bis.py` (Chromium + WebKit ok), `t2340` und `t2341` weiter ok (Nachbau um Notiz/Enddatum erweitert, Sicherung `.bak-2026-12-15`). SQL-Probe in zurückgenommener Transaktion: bis +10 Tage = Zugang, abgelaufen = kein Zugang, ohne Datum = Zugang.

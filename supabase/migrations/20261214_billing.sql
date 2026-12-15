@@ -20,8 +20,10 @@ alter table public.billing_config enable row level security; -- no policy: only 
 create table if not exists public.billing_free (
   user_id uuid primary key references auth.users(id) on delete cascade,
   note text,
+  free_until timestamptz,                          -- 15.12.2026: optional end (testers); null = for good
   created_at timestamptz not null default now()
 );
+alter table public.billing_free add column if not exists free_until timestamptz; -- if the table came before 2.36.2
 alter table public.billing_free enable row level security; -- no policy
 -- 15.12.2026 (decision of the user): every account made before the presentation of 14.12.2026 stays free (family, testers, early users);
 -- accounts from 14.12.2026 on (the guests) get the test time. Fixed date, so running this again changes nothing.
@@ -57,6 +59,11 @@ create table if not exists public.billing_events (
 alter table public.billing_events enable row level security; -- no policy
 
 -- 5) who may write: the heart of the paywall
+-- a free access counts until its end (free_until), or for good without one
+create or replace function public.ew_free_ok(p_user uuid)
+returns boolean language sql stable security definer set search_path to '' as $$
+  select exists (select 1 from public.billing_free f where f.user_id = p_user and (f.free_until is null or f.free_until > now()));
+$$;
 create or replace function public.ew_trial_end(p_user uuid)
 returns timestamptz language sql stable security definer set search_path to '' as $$
   select greatest(u.created_at, coalesce(c.launch_at, u.created_at)) + make_interval(days => c.trial_days)
@@ -78,7 +85,7 @@ returns boolean language sql stable security definer set search_path to '' as $$
   select
     not coalesce((select enforce from public.billing_config where id = 1), false)
     or exists (select 1 from public.app_admins a where a.user_id = p_user)
-    or exists (select 1 from public.billing_free f where f.user_id = p_user)
+    or public.ew_free_ok(p_user)
     -- the coach test (promised free): coaches with a valid licence, and their clients while they are connected
     or public.ew_coach_ok(p_user)
     or coalesce(public.ew_coachee_until(p_user) > now(), false)
@@ -111,7 +118,8 @@ begin
     'enforce', c.enforce,
     'access', public.ew_has_access(uid),
     'admin', exists (select 1 from public.app_admins a where a.user_id = uid),
-    'free', exists (select 1 from public.billing_free f where f.user_id = uid),
+    'free', public.ew_free_ok(uid),
+    'free_until', (select f.free_until from public.billing_free f where f.user_id = uid and (f.free_until is null or f.free_until > now())), -- null: for good (or none)
     'coach', public.ew_coach_ok(uid),
     'coachee', exists (select 1 from public.coach_links l where l.client_id = uid and l.active and public.ew_coach_ok(l.coach_id)),
     'coachee_until', (select case when isfinite(x) then x end from (select public.ew_coachee_until(uid) x) q), -- end of the free time as a coachee (null: none or unlimited)
@@ -134,20 +142,24 @@ $$;
 grant execute on function public.billing_status() to authenticated;
 
 -- 7) operators: free access by e-mail, list, main switch
-create or replace function public.admin_billing_free(p_email text, p_on boolean, p_note text default null)
+-- 2.36.2: optional last day (p_until, a date: free up to and including that day, Berlin time) and a note
+drop function if exists public.admin_billing_free(text, boolean, text);
+create or replace function public.admin_billing_free(p_email text, p_on boolean, p_note text default null, p_until date default null)
 returns void language plpgsql security definer set search_path to '' as $$
-declare uid uuid;
+declare uid uuid; fu timestamptz := case when p_until is null then null else ((p_until + 1)::timestamp at time zone 'Europe/Berlin') end;
 begin
   if not exists (select 1 from public.app_admins a where a.user_id = auth.uid()) then raise exception 'not_admin'; end if;
   select id into uid from auth.users where lower(email) = lower(trim(p_email));
   if uid is null then raise exception 'no_user'; end if;
-  if p_on then insert into public.billing_free (user_id, note) values (uid, p_note) on conflict (user_id) do update set note = excluded.note;
+  if p_on then insert into public.billing_free (user_id, note, free_until) values (uid, nullif(trim(p_note), ''), fu)
+    on conflict (user_id) do update set note = coalesce(excluded.note, public.billing_free.note), free_until = excluded.free_until;
   else delete from public.billing_free where user_id = uid; end if;
 end;
 $$;
+drop function if exists public.admin_billing_list();
 create or replace function public.admin_billing_list()
-returns table (email text, note text, created_at timestamptz) language sql stable security definer set search_path to '' as $$
-  select u.email::text, f.note, f.created_at from public.billing_free f join auth.users u on u.id = f.user_id
+returns table (email text, note text, created_at timestamptz, free_until timestamptz) language sql stable security definer set search_path to '' as $$
+  select u.email::text, f.note, f.created_at, f.free_until from public.billing_free f join auth.users u on u.id = f.user_id
   where exists (select 1 from public.app_admins a where a.user_id = auth.uid()) order by f.created_at;
 $$;
 create or replace function public.admin_billing_switch(p_enforce boolean)
@@ -157,6 +169,6 @@ begin
   update public.billing_config set enforce = p_enforce, launch_at = coalesce(launch_at, case when p_enforce then now() end) where id = 1;
 end;
 $$;
-revoke execute on function public.admin_billing_free(text, boolean, text), public.admin_billing_list(), public.admin_billing_switch(boolean) from anon;
-grant execute on function public.admin_billing_free(text, boolean, text), public.admin_billing_list(), public.admin_billing_switch(boolean) to authenticated;
-revoke execute on function public.ew_has_access(uuid), public.ew_trial_end(uuid), public.ew_coachee_until(uuid) from anon;
+revoke execute on function public.admin_billing_free(text, boolean, text, date), public.admin_billing_list(), public.admin_billing_switch(boolean) from anon;
+grant execute on function public.admin_billing_free(text, boolean, text, date), public.admin_billing_list(), public.admin_billing_switch(boolean) to authenticated;
+revoke execute on function public.ew_has_access(uuid), public.ew_trial_end(uuid), public.ew_coachee_until(uuid), public.ew_free_ok(uuid) from anon;
