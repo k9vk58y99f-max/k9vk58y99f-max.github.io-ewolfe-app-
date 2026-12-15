@@ -13,7 +13,8 @@ Der Nutzer ist kein Entwickler. Erkläre Schritte einfach und auf Deutsch.
 eWolfe ist **kein Ein-Personen-Projekt**: Die Nutzerin hatte beim Bau große Hilfe (Betreiber: eWolfe GbR). Nie als Werk einer einzelnen
 Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen); wer zum Team gehört, nicht raten.
 
-## Übergabe – Stand 14.12.2026 (Version 2.35.0 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live, `billing` vorbereitet, NICHT eingespielt) – zuerst lesen
+## Übergabe – Stand 15.12.2026 (Version 2.36.0 gebaut, noch nicht committet; 2.35.0 committet, noch nicht gepusht; Supabase-Migrationen `coach_license` und `coach_tasks` live, `billing` vorbereitet, NICHT eingespielt) – zuerst lesen
+- **2.36.0 (15.12.2026):** stille Meditation mit eigener Dauer und Restzeit auf dem Sperrbildschirm, Impulskarte und Raum am Mac (Trackpad, Mausrad, Pfeile), geteilte Karte ohne weißen Rand. Auf dem iPhone noch prüfen: Sperrbildschirm.
 - **Stand 14.12.2026, 16:20 – zuerst lesen:** Handoff-Eintrag „14.12.2026, 16:20 Uhr“ in `…/HandOff/Handoff-Lebensrad-App_001.md`. 2.35.0 committet: „Worauf das Rad beruht“, Persönlichkeitstest erst nach 18 Monaten wiederholbar, Vergleichen ausgeblendet, Test-Coaches 20 % Rabatt.
 - **2.34.3 (14.12.2026):** Hinweis für zahlende Mitglieder beim Verbinden mit einem Coach (läuft weiter bis zur Kündigung).
 - **2.34.2 (14.12.2026):** einmal Gründungsmitglied, immer: Gründerpreis und Gast-Gutschein (29 €) kommen nach einer Pause (z. B. Coaching) wieder.
@@ -125,7 +126,7 @@ Person beschreiben (auch nicht im Ältestenrat, in Analysen oder Präsentationen
 - Veröffentlicht über **GitHub Pages** aus diesem Repository (Branch `main`, Ordner `/`):
   https://k9vk58y99f-max.github.io/k9vk58y99f-max.github.io-ewolfe-app-/
 - Ein Commit + Push auf `main` ist die Veröffentlichung; nach 1–2 Minuten ist es live.
-- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.35.0`) und `APP_BUILD` anpassen.
+- Bei jeder Änderung `APP_VERSION` erhöhen (aktuell `2.36.0`) und `APP_BUILD` anpassen.
   Die Version steht unten in der App.
 
 - Gelöschte Lebensräder: Grabstein `b:<bereich>:<ts>` in `state.geloescht`.

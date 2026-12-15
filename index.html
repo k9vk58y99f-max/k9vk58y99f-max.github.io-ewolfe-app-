@@ -1106,6 +1106,9 @@ html[lang=en] .ph-note::after{ content:'Placeholder – picture coming'; }
 .lib-wrap{ position:relative; }
 .lib-scroll{ width:100%; overflow-x:auto; overflow-y:hidden; container-type:inline-size; scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; scrollbar-width:none; overscroll-behavior-x:contain; }
 .lib-scroll::-webkit-scrollbar{ display:none; }
+/* 2.36.0 (wish of the user): on the Mac the room was hard to scroll – the snapping pulled it back with the trackpad, and a mouse wheel only
+   scrolls up and down. With a mouse or trackpad: no snapping, the wheel moves the room sideways, and the room can be dragged with the mouse. */
+@media (hover:hover) and (pointer:fine){ .lib-scroll{ scroll-snap-type:none; cursor:grab; } .lib-scroll.dragging{ cursor:grabbing; } .lib-scroll img{ -webkit-user-drag:none; } }
 .lib-row{ --sw:min(calc((100cqw - 16px) / (1 + var(--nk, 0) - var(--nov, 0))), calc(100vh - var(--nav-h, 70px) - 170px), 1000px);
   display:flex; align-items:flex-end; gap:4cqw; width:max-content; min-width:100%; justify-content:center; padding:24px 8px 18px; box-sizing:border-box; }
 .shelf-unit{ position:relative; display:flex; align-items:flex-end; flex:none; scroll-snap-align:start; }
@@ -1222,6 +1225,14 @@ html:not(.theme-retreat) .lib-row{ padding-left:max(8px, calc((100cqw - var(--sw
 .imp-diary-btn .ui-ico{ width:18px; height:18px; margin:0; }
 .imp-diary-btn.imp-share-btn{ right:20cqw; } html.theme-biz .imp-diary-btn.imp-share-btn{ right:17cqw; } .imp-share-btn svg{ stroke:currentColor; fill:none; stroke-width:2; } html.theme-biz .imp-share-btn{ color:#3a3024; }
 .imp-hint{ margin-top:14px; color:rgba(255,255,255,0.55); font-size:13px; text-align:center; }
+/* 2.36.0: arrows under the card for mouse and trackpad (Mac); on touch screens only the hint, as before */
+.imp-nav{ display:flex; align-items:center; justify-content:center; gap:14px; width:100%; }
+.imp-nav .imp-hint{ flex:0 1 auto; }
+.imp-nav-btn{ display:none; flex:none; margin-top:14px; width:40px; height:40px; border-radius:50%; border:1px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.1); color:#f3ead6; font-size:24px; line-height:1; cursor:pointer; align-items:center; justify-content:center; padding:0 0 3px; }
+.imp-nav-btn:hover{ background:rgba(255,255,255,0.2); }
+.imp-nav-btn:disabled{ opacity:0.3; cursor:default; }
+@media (hover:hover) and (pointer:fine){ .imp-nav-btn{ display:flex; } }
+.imp-card img{ -webkit-user-drag:none; user-drag:none; }
 .imp-top{ display:flex; align-items:center; gap:14px; }
 .imp-mini-btn{ flex:none; width:74px; padding:0; border:none; background:none; cursor:pointer; }
 .imp-card.imp-mini{ aspect-ratio:760/1058; padding:0; border-radius:6px; filter:drop-shadow(0 8px 14px rgba(0,0,0,0.5)); box-shadow:0 8px 18px rgba(0,0,0,0.45); transform:rotate(-4deg); }
@@ -1335,6 +1346,12 @@ body.swipe-prev .page-modal.open > .modal, body.swipe-prev .tb-overlay.open, bod
 .timer-chips{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:4px 0 10px; }
 .timer-chips button{ border:1px solid var(--ew-line); background:var(--ew-panel); color:#f3ead6; border-radius:999px; padding:8px 14px; cursor:pointer; font:inherit; }
 .timer-chips button.active{ border-color:var(--ew-turquoise); background:rgba(var(--gold-rgb),0.16); color:var(--ew-turquoise); }
+/* 2.36.0 (wish of the user): the minutes are chosen freely (− / number / +) instead of fixed chips */
+.timer-set{ align-items:center; flex-wrap:nowrap; gap:10px; }
+.timer-chips .timer-step{ width:44px; height:44px; padding:0; font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; }
+.timer-min-box{ display:flex; align-items:center; gap:6px; color:inherit; font-size:inherit !important; }
+.timer-min-box input{ width:72px; text-align:center; font:inherit; font-size:20px !important; font-weight:600; padding:8px 6px; border-radius:12px; border:1px solid var(--ew-line); background:var(--ew-panel); color:inherit; -moz-appearance:textfield; appearance:textfield; }
+.timer-min-box input::-webkit-outer-spin-button, .timer-min-box input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
 .timer-clock{ text-align:center; font-size:42px; font-weight:700; letter-spacing:.02em; margin:2px 0 14px; font-variant-numeric:tabular-nums; }
 .remind-label{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
 .remind-label input{ max-width:140px; }
@@ -2637,7 +2654,11 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
   <div class="modal breath-modal">
     <div class="modal-top"><h2 class="modal-title" id="timer-title"></h2><button class="icon-btn" onclick="timerStop()"><img class="gold-x" src="img/icons/ico-close.webp" alt="✕"></button></div>
     <div class="medi-player-img" id="timer-img"></div>
-    <div class="timer-chips" id="timer-chips"></div>
+    <div class="timer-chips timer-set" id="timer-chips">
+      <button type="button" class="timer-step" onclick="timerAdj(-1)" aria-label="−">−</button>
+      <label class="timer-min-box"><input id="timer-min-in" type="number" inputmode="numeric" min="1" max="180" step="1" value="10" oninput="timerMinInput(this)" onchange="timerMinInput(this, true)" onblur="timerMinInput(this, true)"><span id="timer-min-unit">Min.</span></label>
+      <button type="button" class="timer-step" onclick="timerAdj(1)" aria-label="+">+</button>
+    </div>
     <div class="timer-clock" id="timer-clock">5:00</div>
     <div class="breath-actions">
       <button class="ghost-btn" id="timer-pause-btn" onclick="timerTogglePause()" style="display:none;"></button>
@@ -2930,7 +2951,7 @@ html.theme-biz.theme-cca.theme-cca-light :is(.tb-tools-fab, .tb-del-fab) img, ht
 
 <script>
 /* Bump on every published update, so it's visible at a glance whether the newest version is loaded. */
-const APP_VERSION = '2.35.0';
+const APP_VERSION = '2.36.0';
 /* Design (since 1.80.0, see the small script in <head>): in "Business" (BIZ) the gold paper icons are swapped for plain line
    icons (img/icons-rl/*.svg) wherever they appear – also in everything drawn later – so the rest of the code stays as it is. */
 // A Lady's Conservatory (1.84.0, named so since 1.86.1; key 'retreat' and RETREAT stay): light, cream and forest green; until its own pictures come it uses those of A Gentleman's Study (with the
@@ -2994,7 +3015,7 @@ function ensureBuiltInMeditations(st){
   return st;
 }
 function isBuiltInMeditation(id){ return DEFAULT_MEDITATIONEN.some(m=>m.builtIn && m.id === id); }
-const APP_BUILD = '2026-12-14';
+const APP_BUILD = '2026-12-15';
 /* ================= i18n ================= */
 const I18N = {
   de:{ appName:'eWolfe', navAreas:'Bereiche', areasTitle:'Lebensbereiche', areasIntro:'Dein Lebensrad besteht aus fünf Bereichen. Zusammen zeigen sie dir, wie ausgeglichen dein Leben gerade ist – und aus ihnen wächst die Lebensfreude.', areasText:{ gesundheit:'Deine körperliche und mentale Fitness, dein Energielevel, deine Ernährung, dein Schlaf und erholsame Pausen.', beziehungen:'Die Beziehung zu dir selbst, deine Partnerschaft, Familie, Freundschaften und sozialen Kontakte.', finanzen:'Deine finanzielle Sicherheit, deine Rücklagen, dein Konsumverhalten und wie du mit Geld umgehst.', berufung:'Erfüllung im Beruf, Karriere und persönliche Weiterentwicklung – und das Gefühl, etwas Sinnvolles zu tun, statt nur Geld zu verdienen.', sinn:'Innerer Frieden, Achtsamkeit, deine Werte und der Sinn, den du findest – die Verbindung zu dir selbst oder zu etwas Größerem.', freude:'Lebensfreude ist nicht die Laune eines Tages, sondern die Freude an deinem Leben als Ganzem. Du stellst sie nicht mit einem Regler ein – sie wächst aus den anderen fünf Bereichen. Wenn sie wachsen, wächst oft auch die Lebensfreude. Das muss nicht so sein, aber es kann so sein. Darum fragen wir dich, wie viel Freude du an deinem Leben hast, und vergleichen das mit dem, was dein Rad erwarten lässt. Wächst die Lebensfreude nicht mit, ist das kein Fehler, sondern eine Einladung, tiefer zu schauen.' }, areasHowTitle:'So erstellst du dein Lebensrad', areasStep1Title:'Bewerten', areasStep1:'Geh die fünf Bereiche nacheinander durch und schieb den Regler auf den Wert von 1 bis 100, der deinen aktuellen Stand am ehrlichsten beschreibt.', areasStep2Title:'Das Ergebnis', areasStep2:'Je runder dein Rad, desto ausgeglichener ist dein Leben. Zacken und Dellen zeigen dir auf einen Blick, wo du gerade Energie verlierst – und wo es sich lohnt anzusetzen.', areasStartFirst:'Erstes Lebensrad erstellen', areasContinue:'Mit vorhandenen Lebensrädern fortfahren', goalsEdit:'Ziele bearbeiten', eventsEdit:'Ereignisse bearbeiten', evNewTitle:'Neues Ereignis', evEditTitle:'Ereignis ändern', evDeleteConfirm:'Das Ereignis „{t}“ wirklich löschen?', evNeedArea:'Wähle mindestens einen Bereich.', navGoals:'Ziele', newWheel:'Neues Lebensrad erstellen', goalsTitle:'Ziele', setNotes:'Mitteilungen', noteUpdate:'Es gibt eine neue Version von eWolfe ({v}). Aktualisiere, um sie zu nutzen – deine Daten bleiben erhalten.', noteUpdateBtn:'Jetzt aktualisieren', noteSyncErr:'Die Synchronisation hat nicht geklappt.', noteSyncRetry:'Erneut versuchen', noteNone:'', wheelDelete:'Löschen', wheelDeleteConfirm:'Das Lebensrad vom {date} wirklich löschen? Das kann nicht rückgängig gemacht werden.', tblEvTitle:'Ereignisse im Überblick', tblEvNone:'Noch keine Ereignisse.', tblEvHint:'Neueste oben. Tippe auf ein Ereignis, um es zu ändern.', navHome:'Lebensrad', navHistory:'Verlauf', navNew:'Bewerten', navDiary:'Bibliothek', navMedi:'Achtsamkeit', accountTitle:'Konto & Einstellungen', settingsTitle:'Einstellungen', setAccount:'Konto & Cloud-Sync', setLang:'Sprache', setBackup:'Backup', setReplay:'Animation abspielen', sceneTitle:'Dein Lebensrad', sceneSub:'Aus dem eWolfe-Zeichen entsteht dein Lebensrad.',
@@ -4930,7 +4951,9 @@ function impulseShow(c, mode, anim){
   const box = document.getElementById('impulse-card');
   const turn = (anim || 'flip') === 'flip';
   box.innerHTML = `<div class="imp-turn${turn ? ' turning' : ''}">${impulseCardHtml(c)}<img class="imp-turn-back" src="${CARD_BACK}" alt=""></div>`
-    + `<div class="imp-hint">${impulseMode === 'medi' ? t().impulseSwipeHint : t().impulseTapSwipeHint}</div>`;
+    + `<div class="imp-nav"><button type="button" class="imp-nav-btn" onclick="event.stopPropagation(); impulseNext(-1)" aria-label="${t().impulsePrev}" title="${t().impulsePrev}"${impulseHist.length < 2 ? ' disabled' : ''}>‹</button>`
+    + `<div class="imp-hint">${impulseMode === 'medi' ? t().impulseSwipeHint : t().impulseTapSwipeHint}</div>`
+    + `<button type="button" class="imp-nav-btn" onclick="event.stopPropagation(); impulseNext(1)" aria-label="${t().impulseNew}" title="${t().impulseNew}">›</button></div>`;
   box.classList.remove('flip', 'from-left', 'from-right'); void box.offsetWidth; box.classList.add(anim || 'flip');
   impulseBindSwipe();
   openModal('impulse-modal');
@@ -4965,6 +4988,27 @@ document.addEventListener('pointerup', e=>{
   if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5){ impulseSwipeAt = Date.now(); impulseNext(dx < 0 ? 1 : -1); }
 });
 document.addEventListener('pointercancel', ()=>{ impulseDrag = null; });
+/* 2.36.0 (wish of the user): on the Mac the card hardly moved. A two-finger swipe on the trackpad is no pointer drag but a sideways
+   scroll (and in Safari it would go back a page), so it is heard here as well; arrow keys and the two arrows under the card also work. */
+let impulseWheel = { x:0, at:0, lock:0 };
+document.addEventListener('wheel', e=>{
+  if(!document.getElementById('impulse-modal').classList.contains('open')) return;
+  if(Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  const now = Date.now();
+  if(now < impulseWheel.lock) return; // one swipe draws one card (the trackpad keeps scrolling for a while after the fingers lift)
+  if(now - impulseWheel.at > 250) impulseWheel.x = 0;
+  impulseWheel.at = now; impulseWheel.x += e.deltaX;
+  if(Math.abs(impulseWheel.x) > 60){
+    const dir = impulseWheel.x > 0 ? 1 : -1; impulseWheel.x = 0; impulseWheel.lock = now + 700;
+    impulseSwipeAt = now; impulseNext(dir);
+  }
+}, { passive:false });
+document.addEventListener('keydown', e=>{
+  if(!document.getElementById('impulse-modal').classList.contains('open') || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+  if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); impulseNext(e.key === 'ArrowRight' ? 1 : -1); }
+});
+document.addEventListener('dragstart', e=>{ if(e.target && e.target.closest && e.target.closest('.imp-card, .lib-scroll')) e.preventDefault(); });
 // once a day, on the first start of the app, a card greets the person
 /* 18.11.2026 (feedback, wish of the user): new trophies and a new rank come to the front again – at the next opening of the app, one per
    opening (several: the oldest first, the next one at the next opening); without news the impulse card comes. Switch in the settings
@@ -5063,7 +5107,12 @@ function shrinkCardUrl(src){
 async function impulseShare(){
   const c = impulseCur; if(!c) return;
   let cv; try{ cv = await impulseCardImage(c, true); }catch(e){ return; }
-  const blob = await new Promise(r=>cv.toBlob(r, 'image/png')); if(!blob) return;
+  /* 2.36.0 (wish of the user): the card frames are partly see-through (A Mystery World: beside the golden point at the top and in the
+     bottom corners; A Lady's Conservatory: the round corners). Status, chats and the photo album show that as white – so the shared
+     picture gets a solid background in the colour of the card (Mystery: the violet blue of its frame, otherwise its paper). */
+  const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height;
+  const og = out.getContext('2d'); og.fillStyle = BIZ ? CARD_PAPER : '#24224f'; og.fillRect(0, 0, out.width, out.height); og.drawImage(cv, 0, 0);
+  const blob = await new Promise(r=>out.toBlob(r, 'image/png')); if(!blob) return;
   await shareBlob(blob, 'ewolfe-impulskarte.png', '', t().shareSaved);
 }
 // … and a sticker from a diary page: on the background of the design, square
@@ -5319,8 +5368,9 @@ async function tbAppendBlock(diary, block){
 }
 
 /* ---- silent meditation: choose the time, a gong at the start and at the end ---- */
-const TIMER_CHOICES = [3, 5, 7, 10, 15, 20]; // 4.11.2026 (wish of the user): also 7 minutes
-let timerMin = 10, timerRun = null;
+// 2.36.0 (wish of the user): instead of fixed times (3/5/7/10/15/20) the person sets the minutes herself (1–180); the device remembers them
+const TIMER_MAX = 180, TIMER_MIN_KEY = 'ewolfe_timer_min';
+let timerMin = (()=>{ try{ const v = parseInt(localStorage.getItem(TIMER_MIN_KEY), 10); if(v >= 1 && v <= TIMER_MAX) return v; }catch(e){} return 10; })(), timerRun = null;
 function timerOpen(){
   const d = t();
   timerRun = null;
@@ -5330,15 +5380,63 @@ function timerOpen(){
   openModal('timer-modal');
   exMusicUi();
 }
+function timerSetMin(n, keepInput){
+  n = Math.max(1, Math.min(TIMER_MAX, Math.round(n) || 1));
+  timerMin = n;
+  try{ localStorage.setItem(TIMER_MIN_KEY, String(n)); }catch(e){}
+  const inp = document.getElementById('timer-min-in');
+  if(inp && !keepInput) inp.value = n;
+  if(!timerRun) document.getElementById('timer-clock').textContent = mediFmt(n * 60);
+}
+function timerAdj(dir){ timerSetMin(timerMin + dir); }
+// while typing an empty field is allowed; when leaving it, it gets a valid number again
+function timerMinInput(el, done){
+  const v = parseInt(el.value, 10);
+  if(done) timerSetMin(isFinite(v) ? v : timerMin);
+  else if(isFinite(v) && v >= 1) timerSetMin(v, v <= TIMER_MAX);
+}
 function timerUi(){
   const d = t(), running = !!timerRun;
   document.getElementById('timer-chips').style.display = running ? 'none' : '';
-  document.getElementById('timer-chips').innerHTML = TIMER_CHOICES.map(n=>`<button class="${n===timerMin?'active':''}" onclick="timerMin=${n}; timerUi();">${d.timerMin.replace('{n}', n)}</button>`).join('');
+  const inp = document.getElementById('timer-min-in');
+  if(inp){ inp.value = timerMin; inp.max = TIMER_MAX; inp.setAttribute('aria-label', d.timerMinLabel); }
+  const unit = document.getElementById('timer-min-unit'); if(unit) unit.textContent = d.timerMinUnit;
   const pause = document.getElementById('timer-pause-btn');
   pause.style.display = running ? '' : 'none';
   pause.textContent = running && timerRun.pausedAt ? d.breathResume : d.breathPause;
   document.getElementById('timer-main-btn').textContent = running ? d.breathStop : d.timerStart;
   if(!running) document.getElementById('timer-clock').textContent = mediFmt(timerMin * 60);
+  timerMedia();
+}
+/* 2.36.0 (wish of the user): with the screen off, the lock screen shows what is running and how much time is left – like the clock's timer.
+   The meditation plays a silent sound anyway (so the gong rings on a locked iPhone); the Media Session gives that sound a title,
+   the time left and a progress bar, and the pause button there pauses the meditation. */
+function timerMedia(){
+  if(!('mediaSession' in navigator)) return;
+  const ms = navigator.mediaSession, r = timerRun;
+  try{
+    if(!r){
+      ms.metadata = null; ms.playbackState = 'none';
+      try{ ms.setPositionState(); }catch(e){}
+      ['play', 'pause', 'stop'].forEach(a=>{ try{ ms.setActionHandler(a, null); }catch(e){} });
+      return;
+    }
+    const d = t(), now = r.pausedAt || performance.now(), done = Math.min(r.len, Math.max(0, (now - r.start) / 1000));
+    const left = Math.max(0, Math.ceil(r.len - done)), text = r.ending ? d.timerDoneMsg : d.timerLeft.replace('{t}', mediFmt(left));
+    if(!ms.metadata || ms.metadata.title !== d.exTimerTitle){
+      const base = location.href.split('#')[0].replace(/[^/]*$/, '');
+      ms.metadata = new MediaMetadata({ title:d.exTimerTitle, artist:text, album:'eWolfe',
+        artwork:[{ src:base + 'img/ex-bowl.webp', sizes:'410x410', type:'image/webp' }, { src:base + 'img/icon-512.png', sizes:'512x512', type:'image/png' }] });
+      try{ ms.setActionHandler('pause', ()=>{ if(timerRun && !timerRun.pausedAt) timerTogglePause(); }); }catch(e){}
+      try{ ms.setActionHandler('play', ()=>{ if(timerRun && timerRun.pausedAt) timerTogglePause(); }); }catch(e){}
+      try{ ms.setActionHandler('stop', ()=>timerStop()); }catch(e){}
+    } else if(ms.metadata.artist !== text) ms.metadata.artist = text;
+    ms.playbackState = r.pausedAt ? 'paused' : 'playing';
+    if(r.len > 0 && (r.mediaPos == null || r.mediaPaused !== !!r.pausedAt || Math.abs(done - r.mediaPos - (r.pausedAt ? 0 : (now - r.mediaAt) / 1000)) > 2)){
+      r.mediaPos = done; r.mediaAt = now; r.mediaPaused = !!r.pausedAt;
+      try{ ms.setPositionState({ duration:r.len, position:done, playbackRate:1 }); }catch(e){}
+    }
+  }catch(e){}
 }
 function timerMain(){
   if(timerRun){ timerStop(); return; }
@@ -5355,8 +5453,9 @@ function timerTick(){
   if(!document.getElementById('timer-modal').classList.contains('open')){ timerStop(true); return; }
   const now = r.pausedAt || performance.now(), left = Math.max(0, r.len - (now - r.start) / 1000);
   document.getElementById('timer-clock').textContent = mediFmt(Math.ceil(left));
+  timerMedia();
   if(left <= 0 && !r.ending){
-    r.ending = true; clearInterval(r.timer);
+    r.ending = true; clearInterval(r.timer); timerMedia();
     hpSetVolume(false); hpGong(); // the music fades away while the gong rings
     setTimeout(()=>{ if(timerRun === r){ timerStop(); uiNotice(t().timerDoneMsg); } }, 9000);
   }
@@ -5365,6 +5464,7 @@ function timerTogglePause(){
   const r = timerRun; if(!r || r.ending) return;
   if(r.pausedAt){ r.start += performance.now() - r.pausedAt; r.pausedAt = 0; hpPause(false); }
   else { r.pausedAt = performance.now(); hpPause(true); }
+  r.mediaPos = null; // the lock screen gets the new position at once
   timerUi();
 }
 function timerStop(already){
@@ -6063,7 +6163,7 @@ Object.assign(I18N.de, {
   groundSteps:[['5','Dinge, die du siehst','Schau dich um und benenne fünf Dinge, die du gerade sehen kannst.'],['4','Dinge, die du spürst','Spür vier Dinge: den Boden unter den Füßen, deine Kleidung, die Luft auf der Haut …'],['3','Dinge, die du hörst','Lausche und finde drei Geräusche, nah oder fern.'],['2','Dinge, die du riechst','Nimm zwei Gerüche wahr. Wenn dir nichts einfällt, denk an zwei Lieblingsdüfte.'],['1','Ding, das du schmeckst','Spür einen Geschmack in deinem Mund, oder nimm einen Schluck Wasser.']],
   groundDone:'Gut gemacht. Du bist jetzt ganz im Hier und Jetzt.', groundNext:'Weiter', groundBack:'Zurück', groundFinish:'Fertig',
   gratPh:['Ich bin dankbar für …','Ich bin dankbar für …','Ich bin dankbar für …'], gratToDiary:'Ins Tagebuch übernehmen', gratSave:'Speichern', gratRecent:'Zuletzt', gratDiaryHead:'♥ Dankbar am {date}:', gratSaved:'Schön! Deine drei Dinge sind gespeichert.', gratSavedDiary:'Schön! Deine drei Dinge stehen jetzt auch in deinem Tagebuch.', gratEmpty:'Schreib mindestens eine Sache auf.',
-  timerMin:'{n} Min.', timerStart:'Starten', timerMusic:'Musik', timerLeft:'noch {t}', timerDoneMsg:'Deine Meditation ist zu Ende.',
+  timerMin:'{n} Min.', timerMinUnit:'Min.', timerMinLabel:'Dauer in Minuten', timerStart:'Starten', timerMusic:'Musik', timerLeft:'noch {t}', timerDoneMsg:'Deine Meditation ist zu Ende.',
   mediIconPick:'Symbol', mediOpenLink:'Link öffnen', mediDelete:'Löschen'
 });
 Object.assign(I18N.en, {
@@ -6088,7 +6188,7 @@ Object.assign(I18N.en, {
   groundSteps:[['5','things you can see','Look around and name five things you can see right now.'],['4','things you can feel','Feel four things: the floor under your feet, your clothes, the air on your skin …'],['3','things you can hear','Listen and find three sounds, near or far.'],['2','things you can smell','Notice two smells. If nothing comes to mind, think of two favourite scents.'],['1','thing you can taste','Notice a taste in your mouth, or take a sip of water.']],
   groundDone:'Well done. You are fully in the here and now.', groundNext:'Next', groundBack:'Back', groundFinish:'Done',
   gratPh:['I am grateful for …','I am grateful for …','I am grateful for …'], gratToDiary:'Add to my diary', gratSave:'Save', gratRecent:'Recently', gratDiaryHead:'♥ Grateful on {date}:', gratSaved:'Lovely! Your three things are saved.', gratSavedDiary:'Lovely! Your three things are now in your diary as well.', gratEmpty:'Write down at least one thing.',
-  timerMin:'{n} min', timerStart:'Start', timerMusic:'Music', timerLeft:'{t} left', timerDoneMsg:'Your meditation is complete.',
+  timerMin:'{n} min', timerMinUnit:'min', timerMinLabel:'Length in minutes', timerStart:'Start', timerMusic:'Music', timerLeft:'{t} left', timerDoneMsg:'Your meditation is complete.',
   mediIconPick:'Icon', mediOpenLink:'Open link', mediDelete:'Delete'
 });
 /* Achtsamkeit: the longer, optional texts about an exercise (shown under its Start button) and several wordings for
@@ -6099,6 +6199,8 @@ Object.assign(I18N.de, {"diaryStartWriting": "Jetzt schreiben", "diaryGoTo": "Se
 Object.assign(I18N.en, {"diaryStartWriting": "Start writing", "diaryGoTo": "Choose a page", "diaryFirstPage": "First", "diaryLastPage": "Last", "diaryOpenPage": "Open", "diaryStickers": "Stickers", "stickerNames": {"lotus": "Blue lotus", "lemon": "Lemon", "cherry": "Cherry branch", "stones": "Stone tower", "hearts": "Hearts", "bowl": "Singing bowl", "leaf": "Leaf"}});
 Object.assign(I18N.de, {"impulseIntro": "Zieh eine Karte – sie schenkt dir einen Gedanken für deinen Tag.", "impulseDrawBtn": "Impulskarte ziehen", "impulseTitleCard": "Deine Impulskarte", "impulseNew": "Neue Karte ziehen", "impulseToDiary": "Ins Tagebuch", "impulseClose": "Schließen", "impulseDiaryHead": "Impulskarte vom {date}:", "impulseSaved": "Die Karte steht jetzt in deinem Tagebuch.", "impulsePlaceholder": "PLATZHALTER"});
 Object.assign(I18N.en, {"impulseIntro": "Draw a card – it gives you a thought for your day.", "impulseDrawBtn": "Draw an impulse card", "impulseTitleCard": "Your impulse card", "impulseNew": "Draw a new card", "impulseToDiary": "Add to diary", "impulseClose": "Close", "impulseDiaryHead": "Impulse card from {date}:", "impulseSaved": "The card is now in your diary.", "impulsePlaceholder": "PLACEHOLDER"});
+Object.assign(I18N.de, { impulseNew:'Neue Karte', impulsePrev:'Vorige Karte' });
+Object.assign(I18N.en, { impulseNew:'New card', impulsePrev:'Previous card' });
 Object.assign(I18N.de, {"impulseIntro": "Tippe auf die Karte und zieh dir einen Gedanken für deinen Tag.", "impulseIntroAgain": "Tippe auf die Karte, um deine Karte des Tages wieder anzusehen. Nach links wischen zieht eine neue, nach rechts geht es zurück.", "impulseSwipeHint": "Nach links wischen für eine neue Karte, nach rechts zurück", "impulseTapHint": "Antippen zum Schließen", "impulseTapSwipeHint": "Antippen zum Schließen · nach links wischen für eine neue Karte"});
 Object.assign(I18N.en, {"impulseIntro": "Tap the card and draw a thought for your day.", "impulseIntroAgain": "Tap the card to see your card of the day again. Swipe left for a new one, right to go back.", "impulseSwipeHint": "Swipe left for a new card, right to go back", "impulseTapHint": "Tap to close", "impulseTapSwipeHint": "Tap to close · swipe left for a new card"});
 Object.assign(I18N.de, {"diaryNewBook": "Neues Tagebuch starten", "diaryNewBookText": "In welchem Format möchtest du schreiben? Das gilt für das ganze Buch.", "diaryPortrait": "Hochformat", "diaryLandscape": "Querformat"});
@@ -8679,6 +8781,40 @@ const SHELF_SV = {
 const shelfKey = ()=>BIZ ? (!RETREAT && appLevel() >= 3 ? 'rlPlant' : 'rl') : appActiveDays() < 3 ? 'dusty' : appLevel() <= 2 ? 'clean' : 'ivy';
 // the library scrolls sideways (1.81.0): a small arrow at the right edge while there is more to see
 function libScrollHint(el){ if(el && el.parentNode){ el.parentNode.classList.toggle('more', el.scrollLeft + el.clientWidth < el.scrollWidth - 8); el.parentNode.classList.toggle('less', el.scrollLeft > 8); } }
+// 2.36.0: mouse wheel and mouse drag in the room (Mac); touch keeps the normal scrolling
+document.addEventListener('wheel', e=>{
+  const sc = e.target && e.target.closest && e.target.closest('.lib-scroll');
+  if(!sc || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; // sideways (trackpad) scrolls by itself; pinch zoom stays
+  const max = sc.scrollWidth - sc.clientWidth;
+  if(max < 2) return;
+  const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+  if((dy > 0 && sc.scrollLeft >= max - 1) || (dy < 0 && sc.scrollLeft <= 1)) return; // at the end the page scrolls on
+  e.preventDefault();
+  sc.scrollLeft += dy;
+}, { passive:false });
+let libDrag = null;
+document.addEventListener('pointerdown', e=>{
+  if(e.pointerType !== 'mouse' || e.button !== 0) return;
+  const sc = e.target && e.target.closest && e.target.closest('.lib-scroll');
+  if(!sc || sc.scrollWidth - sc.clientWidth < 2) return;
+  libDrag = { sc, x:e.clientX, left:sc.scrollLeft, moved:false };
+});
+document.addEventListener('pointermove', e=>{
+  const g = libDrag; if(!g) return;
+  const dx = e.clientX - g.x;
+  if(!g.moved && Math.abs(dx) < 6) return;
+  g.moved = true; g.sc.classList.add('dragging');
+  g.sc.scrollLeft = g.left - dx;
+});
+document.addEventListener('pointerup', ()=>{
+  const g = libDrag; libDrag = null; if(!g) return;
+  g.sc.classList.remove('dragging');
+  if(g.moved){ // a drag is no click on a book or trophy
+    const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); };
+    document.addEventListener('click', stop, { capture:true, once:true });
+    setTimeout(()=>document.removeEventListener('click', stop, { capture:true }), 50);
+  }
+});
 function libArrow(btn, dir){ const sc = btn.parentNode.querySelector('.lib-scroll'); if(sc) sc.scrollBy({ left:dir * Math.max(120, sc.clientWidth * 0.7), behavior:'smooth' }); }
 // the landscape outside the window follows the seasons (25.10.2026): a picture per season where there is one, otherwise the summer room
 // 25.10.2026: spring, autumn and winter for A Gentleman's Study and A Lady's Conservatory (winter: the conservatory door closed;

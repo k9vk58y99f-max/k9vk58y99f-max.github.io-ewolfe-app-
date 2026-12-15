@@ -1547,3 +1547,16 @@ Vor jedem Push: Syntax prüfen und die betroffenen Abläufe testen. Daten des Nu
     nehmen“ (Apg 20,35).
   - Unter 16: ein Elternteil meldet sich an und legt Kinderprofile an; Eltern können Taschengeld mit einem Tipp eintragen.
   - Bibelverse in der App immer nur solche, die zu positivem Denken passen (Luther 1912 / King James).
+- **2.36.0 (15.12.2026) Stille Meditation, Mac, geteilte Karte** (Wünsche der Nutzerin).
+    - **Stille Meditation: eigene Dauer** statt fester Zeiten (3/5/7/10/15/20): „−  [Minuten]  +“ (`timerSetMin`, `timerAdj`, `timerMinInput`), 1–180 Min.,
+      das Gerät merkt sich die Zahl (`ewolfe_timer_min`). `TIMER_CHOICES` ist weg.
+    - **Sperrbildschirm** (`timerMedia`, Media Session): Titel „Stille Meditation“, darunter „noch 6:42“, Fortschrittsbalken (`setPositionState`),
+      Pause/Weiter/Stopp dort steuern die Meditation; nach dem Ende wieder leer. Grundlage ist der stille Ton, der ohnehin läuft (`hp.unlock`).
+      Ob iOS Balken und Restzeit zeigt, auf dem iPhone noch prüfen (im Test nachgebaut).
+    - **Impulskarte am Mac:** Zwei-Finger-Wischen auf dem Trackpad (wheel deltaX, eine Karte je Wischer, 700 ms Sperre), Pfeiltasten ← →,
+      Pfeile ‹ › unter der Karte nur bei Maus/Trackpad (`.imp-nav-btn`, `@media (hover:hover) and (pointer:fine)`), Bilder nicht mehr ziehbar.
+    - **Raum am Mac:** kein Einrasten (`scroll-snap-type:none` bei Maus/Trackpad), Mausrad hoch/runter schiebt den Raum zur Seite (am Ende scrollt die Seite weiter),
+      Raum mit der Maus ziehen (`libDrag`; ein Ziehen öffnet kein Buch/keine Trophäe).
+    - **Geteilte Impulskarte ohne weißen Rand:** die Rahmen sind teils durchsichtig (Mystery neben der goldenen Spitze und in den Ecken, Lady runde Ecken);
+      `impulseShare` legt die Karte auf eine volle Fläche (Mystery `#24224f`, sonst `CARD_PAPER`). Die Karte im Tagebuch bleibt wie bisher.
+    - Tests `eWolfe-Skripte/t2360.py` (Chromium + WebKit, alles ok) und `t2360-karte-teilen.py` (alle drei Designs, 0 durchsichtige Pixel).
